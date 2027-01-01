@@ -86,6 +86,8 @@
               "metric_reveal",
               "bar_comparison",
               "curve_simulation",
+              "monte_carlo",
+              "step_math",
               "flow_diagram",
               "manim_clip",
               "quote_callout"

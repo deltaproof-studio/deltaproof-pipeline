@@ -18,9 +18,10 @@ description: End-to-end automated video producer for DeltaProof (@DeltaProof). S
   - Vary visual layouts and highlight colors (`#3B82F6` cobalt, `#10B981` emerald, `#F59E0B` amber) across scenes so no two episodes look templated.
 - **Viral Retention Rules Baked Into Code:**
   - **0.00s dead-air rule:** First spoken syllable starts within `0.1s` (trimmed automatically by FFmpeg/auto-editor).
-  - **Visual beat rule:** At least one visual state change (zoom, curve draw, metric counter, highlight) every `1.5–3.0s`.
-  - **Long-form target:** `8–11 minutes` (unlocks mid-roll ads) with a high-curiosity first 30 seconds.
-  - **Shorts target:** Extract `2–3` self-contained `30–45s` clips with a 4–7 word hook in the upper safe zone (`y: 220..460` on 1080×1920) and a clean loop ending.
+  - **Visual beat rule:** At least one visual state change (zoom, curve draw, metric counter, highlight, parallax drift, word-synced caption) every `1.5–3.0s` — the screen is **never** static for more than 3 seconds.
+  - **Long-form target:** **`8–10 minutes`** (`~1,200–1,500 spoken words` across `10–14 distinct animated scenes`, unlocking mid-roll ads) with a high-curiosity first 30 seconds and a 2s animated DeltaProof intro/outro.
+  - **Shorts target:** Output **`2–3` standalone `35–45s` native 9:16 Shorts** with animated charts/curves, a 4–7 word hook in the upper safe zone, and word-by-word kinetic karaoke captions.
+  - **Bespoke visuals rule:** Every episode with unique math or mechanics (e.g., Kelly growth curves, Monte Carlo paths, Braess network graphs, KV cache scaling) MUST have bespoke animated Remotion/Manim components built for that episode — never generic static text cards.
 
 ## Deterministic 7-Step Execution Loop (Step 0 + Steps 1–6)
 

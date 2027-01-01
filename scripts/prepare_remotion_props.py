@@ -1,6 +1,5 @@
 """Builds Remotion props JSONs (long + short) with narration-synced durations
-from storyboard.json and audio/timing.json, and stages narration.wav into
-remotion/public/ for clean cloud and local rendering.
+and word-level timing.json captions, staging narration.wav into remotion/public/.
 """
 import argparse
 import json
@@ -10,6 +9,8 @@ from pathlib import Path
 
 
 FPS = 30
+INTRO_FRAMES = 60
+OUTRO_FRAMES = 60
 
 
 def word_count(text: str) -> int:
@@ -47,16 +48,17 @@ def main():
     timing_path = ep_dir / "audio" / "timing.json"
     wav_path = ep_dir / "audio" / "narration.wav"
     total_sec = len(sb["scenes"]) * 8.0
+    words = []
     if timing_path.exists():
         timing = json.loads(timing_path.read_text(encoding="utf-8"))
         total_sec = float(timing.get("duration_sec", total_sec))
+        words = timing.get("words", [])
 
     audio_file = ""
     if wav_path.exists():
         public_dir = remotion_dir / "public"
         public_dir.mkdir(parents=True, exist_ok=True)
-        dst = public_dir / "narration.wav"
-        shutil.copy2(wav_path, dst)
+        shutil.copy2(wav_path, public_dir / "narration.wav")
         audio_file = "narration.wav"
 
     long_scenes = allocate_frames(sb["scenes"], total_sec)
@@ -67,28 +69,35 @@ def main():
         "title": sb["metadata"]["title"],
         "scenes": long_scenes,
         "audioFile": audio_file,
+        "words": words,
+        "introFrames": INTRO_FRAMES,
+        "outroFrames": OUTRO_FRAMES,
     }
     (render_tmp / "long-props.json").write_text(json.dumps(long_props, indent=2), encoding="utf-8")
 
+    # Build a crisp ~40s vertical Short cut referencing the selected scenes
     scene_map = {s["id"]: s for s in long_scenes}
     short_spec = sb["shorts"][0]
-    short_scenes = [scene_map[sid] for sid in short_spec["scene_ids"] if sid in scene_map]
-    if not short_scenes:
-        short_scenes = long_scenes[:2]
-    # Note: Shorts use visual beats without the full misaligned long-form track
-    # unless a dedicated trimmed short audio file exists.
+    raw_short_scenes = [scene_map[sid] for sid in short_spec["scene_ids"] if sid in scene_map]
+    if not raw_short_scenes:
+        raw_short_scenes = long_scenes[:2]
+    target_short_sec = min(42.0, max(35.0, len(raw_short_scenes) * 14.0))
+    short_scenes = allocate_frames(raw_short_scenes, target_short_sec)
+
     short_props = {
         "hookHeadline": short_spec["hook_headline"],
         "ctaLine": short_spec["cta_line"],
         "scenes": short_scenes,
         "audioFile": "",
+        "words": [],
     }
     (render_tmp / "short-props.json").write_text(json.dumps(short_props, indent=2), encoding="utf-8")
 
     print(
         f"Prepared Remotion props for {sb['episode_slug']}: "
-        f"{len(long_scenes)} scenes, {sum(s['durationInFrames'] for s in long_scenes)} frames "
-        f"({total_sec:.2f}s), audio={'YES' if audio_file else 'NO'}"
+        f"{len(long_scenes)} scenes, {sum(s['durationInFrames'] for s in long_scenes) + INTRO_FRAMES + OUTRO_FRAMES} frames "
+        f"({total_sec:.2f}s + 4s intro/outro), words={len(words)}, audio={'YES' if audio_file else 'NO'}, "
+        f"short={target_short_sec:.1f}s"
     )
 
 
