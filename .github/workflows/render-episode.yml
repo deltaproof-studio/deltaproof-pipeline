@@ -4,11 +4,11 @@ on:
   workflow_dispatch:
     inputs:
       episode_slug:
-        description: "Episode folder name inside episodes/ (e.g. 001-why-airlines-are-banks)"
+        description: "Episode folder name inside episodes/ (e.g. 002-kelly-criterion-why-all-in-breaks)"
         required: true
-        default: "001-why-airlines-are-banks"
+        default: "002-kelly-criterion-why-all-in-breaks"
       upload_r2:
-        description: "Upload finished MP4s + manifest.json to Cloudflare R2"
+        description: "Upload finished MP4s + thumbnails + manifest.json to Cloudflare R2"
         type: boolean
         default: true
 
@@ -69,6 +69,14 @@ jobs:
         run: |
           python3 scripts/prepare_remotion_props.py --episode "episodes/${{ inputs.episode_slug }}" --remotion-dir remotion
 
+      - name: Generate Procedural Ambient Bed & SFX
+        run: |
+          python3 scripts/generate_sfx.py --episode "episodes/${{ inputs.episode_slug }}"
+
+      - name: Generate High-CTR Thumbnails (16:9 + 9:16)
+        run: |
+          python3 scripts/generate_thumbnail.py --episode "episodes/${{ inputs.episode_slug }}"
+
       - name: Render 16:9 Long-Form & 9:16 Short via Remotion
         working-directory: remotion
         run: |
@@ -76,9 +84,12 @@ jobs:
           npx remotion render src/index.ts DeltaProofLong "../episodes/${{ inputs.episode_slug }}/renders/raw-master-16x9.mp4" --props="../episodes/${{ inputs.episode_slug }}/tmp/long-props.json" --concurrency=${REMOTION_CONCURRENCY}
           npx remotion render src/index.ts DeltaProofShort "../episodes/${{ inputs.episode_slug }}/renders/raw-short-01.mp4" --props="../episodes/${{ inputs.episode_slug }}/tmp/short-props.json" --concurrency=${REMOTION_CONCURRENCY}
 
-      - name: Normalize Audio (-14 LUFS) & FFprobe QC
+      - name: Mix SFX, Normalize Audio (-14 LUFS), Prepend Frame-0 Thumbnail & FFprobe QC
         run: python3 scripts/postprocess_ffmpeg.py --episode "episodes/${{ inputs.episode_slug }}"
 
-      - name: Upload Finished Videos & Manifest to Cloudflare R2
+      - name: Blank-Frame QC Gate (Verify Every Scene Midpoint)
+        run: python3 scripts/qc_frames.py --episode "episodes/${{ inputs.episode_slug }}"
+
+      - name: Upload Finished Videos, Thumbnails & Manifest to Cloudflare R2
         if: ${{ inputs.upload_r2 }}
         run: python3 scripts/upload_to_r2.py --episode "episodes/${{ inputs.episode_slug }}"

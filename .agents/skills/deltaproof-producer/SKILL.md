@@ -21,7 +21,10 @@ description: End-to-end automated video producer for DeltaProof (@DeltaProof). S
   - **Visual beat rule:** At least one visual state change (zoom, curve draw, metric counter, highlight, parallax drift, word-synced caption) every `1.5–3.0s` — the screen is **never** static for more than 3 seconds.
   - **Long-form target:** **`8–10 minutes`** (`~1,200–1,500 spoken words` across `10–14 distinct animated scenes`, unlocking mid-roll ads) with a high-curiosity first 30 seconds and a 2s animated DeltaProof intro/outro.
   - **Shorts target:** Output **`2–3` standalone `35–45s` native 9:16 Shorts** with animated charts/curves, a 4–7 word hook in the upper safe zone, and word-by-word kinetic karaoke captions.
-  - **Bespoke visuals rule:** Every episode with unique math or mechanics (e.g., Kelly growth curves, Monte Carlo paths, Braess network graphs, KV cache scaling) MUST have bespoke animated Remotion/Manim components built for that episode — never generic static text cards.
+  - **Bespoke visuals rule:** Every episode MUST use **pure declarative React `<svg width={...} height={...} viewBox="...">`** computed deterministically from `useCurrentFrame()` (no `<canvas>`, no `useEffect`, no `requestAnimationFrame`, no `strokeDasharray` clipping). Add subtle camera zoom (`1.0 → 1.055`) and explicit `zIndex` layering (`ParallaxGrid` `0`, visuals `1`, chrome `5`, captions `10`).
+  - **Audio polish rule:** Generate a 100% copyright-free procedural ambient synth bed + subtle scene-transition whooshes + counter ticks via `scripts/generate_sfx.py`, mixed at `-30 dB` under narration and normalized to `-14 LUFS` in `scripts/postprocess_ffmpeg.py`.
+  - **Thumbnail & Frame-0 rule:** Generate `1280×720` `thumbnail.png` + `1080×1920` `thumbnail-short.png` via `scripts/generate_thumbnail.py`. Prepend Frame 0 (1/30s, silent) to both MP4s AND upload standalone `thumbnail.png` to R2 with a top-level `thumbnail` entry in `manifest.json` for `thumbnails.set`.
+  - **Blank-frame QC gate:** Always run `scripts/qc_frames.py` before R2 upload; abort the workflow if any scene midpoint JPEG fails center-canvas luminance stddev QC.
 
 ## Deterministic 7-Step Execution Loop (Step 0 + Steps 1–6)
 

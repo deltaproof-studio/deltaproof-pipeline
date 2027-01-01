@@ -54,6 +54,7 @@ export const KineticCaptions: React.FC<{
         justifyContent: 'center',
         padding: '0 64px',
         pointerEvents: 'none',
+        zIndex: 10,
       }}
     >
       <div

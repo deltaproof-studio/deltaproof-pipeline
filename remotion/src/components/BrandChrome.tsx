@@ -85,7 +85,7 @@ export const WatermarkChrome: React.FC<{
   globalProgress: number;
 }> = ({ sceneIndex, totalScenes, sceneTitle, accentColor, globalProgress }) => {
   return (
-    <>
+    <div style={{ position: 'absolute', inset: 0, zIndex: 5, pointerEvents: 'none' }}>
       <div
         style={{
           position: 'absolute',
@@ -154,7 +154,7 @@ export const WatermarkChrome: React.FC<{
           }}
         />
       </div>
-    </>
+    </div>
   );
 };
 

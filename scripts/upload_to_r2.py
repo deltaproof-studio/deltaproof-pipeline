@@ -1,4 +1,4 @@
-"""Uploads rendered DeltaProof MP4s, captions, and scheduler manifest.json to Cloudflare R2."""
+"""Uploads rendered DeltaProof MP4s, thumbnails, captions, and scheduler manifest.json to Cloudflare R2."""
 import argparse
 import json
 import mimetypes
@@ -33,7 +33,12 @@ def main():
     )
 
     uploaded = []
+    thumbnail_entry = None
     files_to_push = list((ep_dir / "renders").glob("*.mp4"))
+    for name in ("thumbnail.png", "thumbnail-short.png"):
+        p = ep_dir / "renders" / name
+        if p.exists():
+            files_to_push.append(p)
     srt = ep_dir / "audio" / "captions.srt"
     if srt.exists():
         files_to_push.append(srt)
@@ -45,13 +50,17 @@ def main():
         ctype = mimetypes.guess_type(fp.name)[0] or "application/octet-stream"
         s3.upload_file(str(fp), bucket, key, ExtraArgs={"ContentType": ctype})
         url = f"{public_base}/{key}" if public_base else f"r2://{bucket}/{key}"
-        uploaded.append({"file": fp.name, "key": key, "url": url})
+        entry = {"file": fp.name, "key": key, "url": url}
+        uploaded.append(entry)
+        if fp.name == "thumbnail.png":
+            thumbnail_entry = entry
         print(f"Uploaded -> {url}")
 
     manifest = {
         "channel": "DeltaProof",
         "episode_slug": slug,
         "metadata": sb["metadata"],
+        "thumbnail": thumbnail_entry,
         "assets": uploaded,
     }
     manifest_path = ep_dir / "renders" / "manifest.json"

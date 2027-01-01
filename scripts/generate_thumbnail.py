@@ -1,0 +1,168 @@
+"""Generates high-CTR DeltaProof thumbnails:
+- 1280x720 thumbnail.png (YouTube thumbnails.set + Frame 0 of master-16x9.mp4)
+- 1080x1920 thumbnail-short.png (Frame 0 of short-01.mp4)
+"""
+import argparse
+import json
+import math
+from pathlib import Path
+
+from PIL import Image, ImageDraw, ImageFont
+
+
+BG = (7, 13, 25)
+GRID = (28, 39, 58)
+COBALT = (59, 130, 246)
+SKY = (56, 189, 248)
+EMERALD = (52, 211, 153)
+RED = (239, 68, 68)
+RED_SOFT = (248, 113, 113)
+WHITE = (248, 250, 252)
+SLATE = (148, 163, 184)
+
+
+def load_font(size: int, bold: bool = True):
+    candidates = [
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf" if bold else "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+        "C:/Windows/Fonts/arialbd.ttf" if bold else "C:/Windows/Fonts/arial.ttf",
+        "C:/Windows/Fonts/segoeuib.ttf" if bold else "C:/Windows/Fonts/segoeui.ttf",
+    ]
+    for p in candidates:
+        if Path(p).exists():
+            return ImageFont.truetype(p, size)
+    return ImageFont.load_default()
+
+
+def derive_hook(sb: dict) -> str:
+    slug = sb.get("episode_slug", "")
+    if "kelly" in slug:
+        return "97% LOST"
+    metric = sb.get("scenes", [{}])[0].get("on_screen_metric", "")
+    if metric and len(metric) <= 14:
+        return metric.upper()
+    return "THE MATH TRAP"
+
+
+def draw_grid(draw: ImageDraw.ImageDraw, w: int, h: int, step: int = 64):
+    for x in range(0, w, step):
+        draw.line([(x, 0), (x, h)], fill=GRID, width=1)
+    for y in range(0, h, step):
+        draw.line([(0, y), (w, y)], fill=GRID, width=1)
+
+
+def draw_curves(draw: ImageDraw.ImageDraw, x0: int, y0: int, cw: int, ch: int):
+    # Climbing emerald curve (Kelly 20%) vs crashing red curve (Overbet 50%)
+    base_y = y0 + int(ch * 0.68)
+    draw.line([(x0, base_y), (x0 + cw, base_y)], fill=(100, 116, 139), width=3)
+
+    emerald_pts = []
+    red_pts = []
+    n = 60
+    for i in range(n + 1):
+        u = i / n
+        x = x0 + int(u * cw)
+        ye = base_y - int((u ** 1.35) * ch * 0.62)
+        yr = base_y + int((1 - math.exp(-3.4 * u)) * ch * 0.28)
+        emerald_pts.append((x, ye))
+        red_pts.append((x, yr))
+
+    draw.line(emerald_pts, fill=EMERALD, width=12, joint="curve")
+    draw.line(red_pts, fill=RED, width=12, joint="curve")
+
+    ex, ey = emerald_pts[-1]
+    rx, ry = red_pts[-1]
+    draw.ellipse([ex - 16, ey - 16, ex + 16, ey + 16], fill=WHITE, outline=EMERALD, width=6)
+    draw.ellipse([rx - 16, ry - 16, rx + 16, ry + 16], fill=WHITE, outline=RED, width=6)
+
+    label_font = load_font(34, bold=True)
+    draw.text((ex - 140, ey - 62), "+7.49×", fill=EMERALD, font=label_font)
+    draw.text((rx - 135, ry - 62), "−97%", fill=RED_SOFT, font=label_font)
+
+
+def draw_badge(draw: ImageDraw.ImageDraw, x: int, y: int, text: str):
+    font = load_font(28, bold=True)
+    draw.rounded_rectangle([x, y, x + 280, y + 58], radius=29, fill=(15, 23, 42), outline=COBALT, width=3)
+    draw.ellipse([x + 20, y + 20, x + 38, y + 38], fill=EMERALD)
+    draw.text((x + 54, y + 13), text, fill=WHITE, font=font)
+
+
+def make_landscape(sb: dict, out_path: Path):
+    w, h = 1280, 720
+    img = Image.new("RGB", (w, h), BG)
+    draw = ImageDraw.Draw(img)
+    draw_grid(draw, w, h, step=64)
+
+    # Subtle contrast panel on right for chart
+    draw.rounded_rectangle([590, 90, 1220, 630], radius=28, fill=(12, 20, 36), outline=(38, 52, 74), width=3)
+    draw_curves(draw, 630, 130, 550, 460)
+
+    draw_badge(draw, 64, 72, "DELTAPROOF")
+
+    hook = derive_hook(sb)
+    hook_font = load_font(122, bold=True)
+    lines = hook.split(" ", 1) if len(hook) > 8 and " " in hook else [hook]
+    yy = 195
+    for idx, ln in enumerate(lines):
+        color = RED_SOFT if idx == 0 else WHITE
+        draw.text((64, yy), ln, fill=color, font=hook_font)
+        yy += 130
+
+    sub_font = load_font(36, bold=True)
+    draw.text((68, yy + 28), "ON A 60% WINNING COIN", fill=SKY, font=sub_font)
+    meta_font = load_font(24, bold=False)
+    draw.text((68, yy + 84), "The Math Paradox Most People Miss", fill=SLATE, font=meta_font)
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    img.save(out_path, format="PNG")
+
+
+def make_vertical(sb: dict, out_path: Path):
+    w, h = 1080, 1920
+    img = Image.new("RGB", (w, h), BG)
+    draw = ImageDraw.Draw(img)
+    draw_grid(draw, w, h, step=60)
+
+    draw_badge(draw, 395, 160, "DELTAPROOF")
+
+    hook = derive_hook(sb)
+    hook_font = load_font(154, bold=True)
+    lines = hook.split(" ", 1) if len(hook) > 8 and " " in hook else [hook]
+    yy = 310
+    for idx, ln in enumerate(lines):
+        color = RED_SOFT if idx == 0 else WHITE
+        bbox = draw.textbbox((0, 0), ln, font=hook_font)
+        tw = bbox[2] - bbox[0]
+        draw.text(((w - tw) // 2, yy), ln, fill=color, font=hook_font)
+        yy += 168
+
+    sub_font = load_font(48, bold=True)
+    sub = "60% WINNING COIN FLIP"
+    sbbox = draw.textbbox((0, 0), sub, font=sub_font)
+    draw.text(((w - (sbbox[2] - sbbox[0])) // 2, yy + 40), sub, fill=SKY, font=sub_font)
+
+    draw.rounded_rectangle([80, 880, 1000, 1620], radius=34, fill=(12, 20, 36), outline=(38, 52, 74), width=4)
+    draw_curves(draw, 130, 940, 820, 620)
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    img.save(out_path, format="PNG")
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--episode", required=True, help="Path to episodes/<slug>")
+    args = parser.parse_args()
+
+    ep_dir = Path(args.episode)
+    sb = json.loads((ep_dir / "storyboard.json").read_text(encoding="utf-8"))
+    renders = ep_dir / "renders"
+    renders.mkdir(parents=True, exist_ok=True)
+
+    thumb_main = renders / "thumbnail.png"
+    thumb_short = renders / "thumbnail-short.png"
+    make_landscape(sb, thumb_main)
+    make_vertical(sb, thumb_short)
+    print(f"Generated thumbnails -> {thumb_main} (1280x720) & {thumb_short} (1080x1920)")
+
+
+if __name__ == "__main__":
+    main()
