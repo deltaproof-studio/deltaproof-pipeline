@@ -18,7 +18,7 @@ on:
         default: false
 
 permissions:
-  contents: read
+  contents: write
 concurrency:
   group: deltaproof-production
   cancel-in-progress: false
@@ -41,7 +41,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          persist-credentials: false
+          persist-credentials: true
 
       - name: Validate slug
         run: '[[ "$SLUG" =~ ^[0-9]{3,}-[a-z0-9-]+$ ]]'
@@ -161,9 +161,21 @@ jobs:
       - name: Blank-Frame QC Gate (Three Samples Per Scene)
         run: python3 scripts/qc_frames.py --episode "episodes/${{ inputs.episode_slug }}"
 
-      - name: Cut 15s Promo Clip (for optional repo sharing)
+      - name: Refresh README demo.gif & Cut 15s Promo Clip
         run: |
           EP="episodes/${{ inputs.episode_slug }}/renders"
+          if [ -f "$EP/master-16x9.mp4" ]; then
+            ffmpeg -y -ss 4 -t 8 -i "$EP/master-16x9.mp4" -vf "fps=10,scale=720:-1:flags=lanczos,palettegen=max_colors=96" /tmp/dp_palette.png
+            ffmpeg -y -ss 4 -t 8 -i "$EP/master-16x9.mp4" -i /tmp/dp_palette.png -lavfi "fps=10,scale=720:-1:flags=lanczos [x]; [x][1:v] paletteuse=dither=bayer:bayer_scale=3" brand/demo.gif
+            rm -f /tmp/dp_palette.png
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add brand/demo.gif
+            if ! git diff --cached --quiet; then
+              git commit -m "chore: refresh README demo.gif from ${{ inputs.episode_slug }} [skip ci]"
+              git push origin HEAD:main
+            fi
+          fi
           SRC="$EP/short-01.mp4"
           [ -f "$SRC" ] || SRC="$EP/master-16x9.mp4"
           if [ -f "$SRC" ]; then
