@@ -87,12 +87,17 @@ jobs:
         run: |
           python3 scripts/generate_tts.py --storyboard "episodes/${{ inputs.episode_slug }}/storyboard.json"
 
-      - name: Align Audio with Whisper & Run Audio Auto-Fix / QC Gate
+      - name: Align Audio with Whisper (Skipped if Cached) & Run Audio QC Gate
         run: |
-          python3 scripts/align_audio.py --episode "episodes/${{ inputs.episode_slug }}"
-          python3 scripts/audit_and_fix_audio.py --episode "episodes/${{ inputs.episode_slug }}"
+          EP="episodes/${{ inputs.episode_slug }}"
+          if [ ! -f "$EP/audio/captions.json" ] || [ ! -f "$EP/audio/timing.json" ]; then
+            python3 scripts/align_audio.py --episode "$EP"
+          else
+            echo "Skipping Whisper alignment (cached captions.json & timing.json found)"
+          fi
+          python3 scripts/audit_and_fix_audio.py --episode "$EP"
 
-      - name: Prepare Dynamic Remotion Props & Stage Audio
+      - name: Prepare Dynamic Remotion Props & Stage Narrated Shorts Audio
         run: |
           python3 scripts/prepare_remotion_props.py --episode "episodes/${{ inputs.episode_slug }}" --remotion-dir remotion
 
@@ -104,12 +109,18 @@ jobs:
         run: |
           python3 scripts/generate_thumbnail.py --episode "episodes/${{ inputs.episode_slug }}"
 
-      - name: Render 16:9 Long-Form & 9:16 Short via Remotion
+      - name: Render 16:9 Long-Form & All Narrated 9:16 Shorts via Remotion
         working-directory: remotion
         run: |
-          mkdir -p "../episodes/${{ inputs.episode_slug }}/renders"
-          npx remotion render src/index.ts DeltaProofLong "../episodes/${{ inputs.episode_slug }}/renders/raw-master-16x9.mp4" --props="../episodes/${{ inputs.episode_slug }}/tmp/long-props.json" --concurrency=${REMOTION_CONCURRENCY}
-          npx remotion render src/index.ts DeltaProofShort "../episodes/${{ inputs.episode_slug }}/renders/raw-short-01.mp4" --props="../episodes/${{ inputs.episode_slug }}/tmp/short-props.json" --concurrency=${REMOTION_CONCURRENCY}
+          EP="../episodes/${{ inputs.episode_slug }}"
+          mkdir -p "$EP/renders"
+          npx remotion render src/index.ts DeltaProofLong "$EP/renders/raw-master-16x9.mp4" --props="$EP/tmp/long-props.json" --concurrency=${REMOTION_CONCURRENCY}
+          for PROPS in "$EP"/tmp/short-*-props.json; do
+            [ -f "$PROPS" ] || continue
+            BASE=$(basename "$PROPS" -props.json)
+            echo "Rendering narrated Short: $BASE"
+            npx remotion render src/index.ts DeltaProofShort "$EP/renders/raw-${BASE}.mp4" --props="$PROPS" --concurrency=${REMOTION_CONCURRENCY}
+          done
 
       - name: Mix SFX, Normalize Audio (-14 LUFS), Prepend Frame-0 Thumbnail & FFprobe QC
         run: python3 scripts/postprocess_ffmpeg.py --episode "episodes/${{ inputs.episode_slug }}"

@@ -11,5 +11,8 @@ episodes/*/audio/
 episodes/*/renders/
 episodes/*/tmp/
 media/
+scheduler/secrets/
+scheduler/downloads/
+scheduler/*.db
 .DS_Store
 Thumbs.db

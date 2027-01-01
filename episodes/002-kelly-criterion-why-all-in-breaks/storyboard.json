@@ -1,8 +1,8 @@
 {
   "episode_slug": "002-kelly-criterion-why-all-in-breaks",
   "metadata": {
-    "title": "Why Betting Everything on a Winning Coin Flip Still Bankrupts You (The Kelly Criterion)",
-    "description": "Imagine a coin that lands on heads 60% of the time and pays double your bet. Most people assume betting big maximizes wealth. In reality, betting 50% per flip shrinks the median bankroll by 97% in 100 flips. Here is the exact math John Kelly Jr. proved at Bell Labs in 1956—why multiplicative growth breaks linear intuition.\n\nEducational probability & math breakdown only (not financial advice).\n\nPrimary Sources:\n- J. L. Kelly Jr. (1956), 'A New Interpretation of Information Rate', Bell System Technical Journal\n- Ole Peters (2019), 'The ergodicity problem in economics', Nature Physics\n\nRecommended upload slot: 2:00 PM EST / 12:30 AM IST\nBuilt programmatically with Remotion, Gemini 3.8 TTS & faster-whisper.\nGitHub Sponsors: https://github.com/sponsors/YOUR_HANDLE",
+    "title": "Why Betting Everything on a 60% Winning Coin Still Bankrupts You",
+    "description": "Imagine a coin that lands on heads 60% of the time and pays double your bet. Most people assume going big maximizes wealth. In reality, betting 50% per flip shrinks the median bankroll by 97% in just 100 flips.\n\nIn this episode of DeltaProof, we break down the exact math Bell Labs physicist John Kelly Jr. proved in 1956—why multiplicative compounding breaks linear intuition, why double Kelly turns growth negative, and why applied mathematicians cut their bet size in half.\n\nChapters:\n0:00 The 60% Winning Coin Trap\n0:26 Average vs. Time (25 Simulated Paths)\n0:52 The Multiplication Penalty ($100 → $150 → $75)\n1:16 Bell Labs 1956 & The Kelly Curve\n1:42 The Overbetting Cliff (7.49× vs 0.78×)\n2:08 Why Mathematicians Use Half Kelly\n\nPrimary Sources:\n- J. L. Kelly Jr. (1956), 'A New Interpretation of Information Rate', Bell System Technical Journal\n- Ole Peters (2019), 'The ergodicity problem in economics', Nature Physics\n- Edward O. Thorp — Kelly Capital Growth Analysis\n\nEducational probability & systems math only — not financial, legal, or investment advice. Animations generated programmatically in code with Remotion.\n\n#DeltaProof #KellyCriterion #Probability #MathExplained #SystemsThinking",
     "tags": [
       "DeltaProof",
       "Kelly criterion",
@@ -11,7 +11,9 @@
       "expected value vs geometric growth",
       "ergodicity",
       "information theory",
-      "visual math"
+      "visual math",
+      "gambling math",
+      "statistics paradox"
     ],
     "sources": [
       {
@@ -23,7 +25,7 @@
         "url": "https://www.nature.com/articles/s41567-019-0732-0"
       }
     ],
-    "affiliate_cta": "Tools we use to automate research & workflows (affiliate): [INSERT_SAAS_LINK]"
+    "affiliate_cta": ""
   },
   "scenes": [
     {
