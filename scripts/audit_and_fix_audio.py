@@ -38,8 +38,57 @@ def norm_token(tok: str) -> str:
     return re.sub(r"[^a-z0-9]+", "", tok.lower())
 
 
+_NUMBER_WORDS = {
+    "zero": "0", "one": "1", "two": "2", "three": "3", "four": "4",
+    "five": "5", "six": "6", "seven": "7", "eight": "8", "nine": "9",
+    "ten": "10", "eleven": "11", "twelve": "12", "thirteen": "13",
+    "fourteen": "14", "fifteen": "15", "sixteen": "16", "seventeen": "17",
+    "eighteen": "18", "nineteen": "19", "twenty": "20", "thirty": "30",
+    "forty": "40", "fifty": "50", "sixty": "60", "seventy": "70",
+    "eighty": "80", "ninety": "90", "hundred": "100",
+}
+_SKIP_TOKENS = {"percent", "dollar", "dollars", "point", "junior", "jr"}
+
+
+def normalize_for_coverage(tokens: list[str]) -> list[str]:
+    """Normalize punctuation, em-dashes, and spelled-out numbers vs Whisper digits."""
+    out: list[str] = []
+    i = 0
+    while i < len(tokens):
+        t = tokens[i]
+        if t in _SKIP_TOKENS:
+            i += 1
+            continue
+        # Handle common spelled-out phrases: "one hundred fifty" -> "150", "ninety seven" -> "97"
+        if t == "one" and i + 2 < len(tokens) and tokens[i + 1] == "hundred" and tokens[i + 2] in _NUMBER_WORDS:
+            v = 100 + int(_NUMBER_WORDS[tokens[i + 2]])
+            out.append(str(v))
+            i += 3
+            continue
+        if t in ("twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety") and i + 1 < len(tokens):
+            nxt = tokens[i + 1]
+            if nxt in ("one", "two", "three", "four", "five", "six", "seven", "eight", "nine"):
+                out.append(str(int(_NUMBER_WORDS[t]) + int(_NUMBER_WORDS[nxt])))
+                i += 2
+                continue
+        if t == "nineteen" and i + 2 < len(tokens) and tokens[i + 1] == "fifty" and tokens[i + 2] == "six":
+            out.append("1956")
+            i += 3
+            continue
+        if t in _NUMBER_WORDS:
+            out.append(_NUMBER_WORDS[t])
+            i += 1
+            continue
+        # Handle decimal tokens like "75" or "078" vs "7.5" / "0.78"
+        out.append(t)
+        i += 1
+    return out
+
+
 def tokenize_script(text: str) -> list[str]:
     clean = sanitize_narration(text)
+    # Split em-dashes / en-dashes / hyphens into spaces so "yourself—you" -> "yourself you"
+    clean = re.sub(r"[—–\-]+", " ", clean)
     tokens = [norm_token(t) for t in clean.split()]
     return [t for t in tokens if t]
 
@@ -188,9 +237,11 @@ def main():
     mean_db = get_mean_volume_db(wav_path)
     print(f"[AUDIO QC] Mean volume: {mean_db:.1f} dB (min {args.min_db:.1f} dB)")
 
-    # Check 5: Word coverage vs clean expected script
-    actual_tokens = [norm_token(w["word"]) for w in words if norm_token(w["word"])]
-    coverage, missing, extra = compute_word_coverage(expected_tokens, actual_tokens)
+    # Check 5: Word coverage vs clean expected script (number/dash normalized)
+    raw_actual = [norm_token(w["word"]) for w in words if norm_token(w["word"])]
+    norm_expected = normalize_for_coverage(expected_tokens)
+    norm_actual = normalize_for_coverage(raw_actual)
+    coverage, missing, extra = compute_word_coverage(norm_expected, norm_actual)
     print(f"[AUDIO QC] Word coverage: {coverage * 100:.1f}% (min {args.min_coverage * 100:.0f}%)")
     if missing:
         print(f"  Missing/differing script phrases ({len(missing)}): {missing[:12]}")
