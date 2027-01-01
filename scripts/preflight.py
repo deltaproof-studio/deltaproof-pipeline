@@ -64,8 +64,26 @@ def check(board):
             raise ValueError("Tighten the script to fit one voice request")
 
 
+def check_brand(slug: str):
+    """Enforce single DeltaProof brand source of truth across the entire studio."""
+    brand_dir = Path("brand")
+    for req in ("deltaproof-brand-tokens.json", "deltaproof-logo-800x800.png", "deltaproof-logo.svg"):
+        if not (brand_dir / req).exists():
+            raise ValueError(f"Missing official brand asset: brand/{req}")
+    renderer = Path("episodes") / slug / "film.cjs"
+    if renderer.exists():
+        src = renderer.read_text(encoding="utf-8")
+        if "deltaproof-brand-tokens.json" not in src:
+            raise ValueError(f"{renderer} must load brand/deltaproof-brand-tokens.json")
+        if "deltaproof-logo" not in src and "profile_picture" not in src:
+            raise ValueError(f"{renderer} must render the official DeltaProof logo asset")
+        if re.search(r"['\"]Δ\s+DELTAPROOF['\"]", src):
+            raise ValueError(f"{renderer} must not fake the logo with a plain text delta glyph")
+
+
 if __name__ == "__main__":
     slug = sys.argv[1]
+    check_brand(slug)
     board = json.loads(
         (Path("episodes") / slug / "storyboard.json").read_text(encoding="utf8")
     )

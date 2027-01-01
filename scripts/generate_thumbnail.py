@@ -10,15 +10,25 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 
-BG = (7, 13, 25)
-GRID = (28, 39, 58)
-COBALT = (59, 130, 246)
-SKY = (56, 189, 248)
-EMERALD = (52, 211, 153)
+BRAND_DIR = Path(__file__).resolve().parent.parent / "brand"
+BRAND_TOKENS = json.loads((BRAND_DIR / "deltaproof-brand-tokens.json").read_text(encoding="utf-8"))
+LOGO_PATH = BRAND_DIR / BRAND_TOKENS.get("youtube_assets", {}).get("profile_picture", "deltaproof-logo-800x800.png")
+
+
+def _hex(h: str) -> tuple[int, int, int]:
+    h = h.lstrip("#")
+    return int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)
+
+
+BG = _hex(BRAND_TOKENS["colors"]["bg_obsidian"])
+GRID = _hex(BRAND_TOKENS["colors"]["grid_line"])
+COBALT = _hex(BRAND_TOKENS["colors"]["primary_cobalt"])
+SKY = _hex(BRAND_TOKENS["colors"]["primary_sky"])
+EMERALD = _hex(BRAND_TOKENS["colors"]["accent_mint"])
 RED = (239, 68, 68)
 RED_SOFT = (248, 113, 113)
-WHITE = (248, 250, 252)
-SLATE = (148, 163, 184)
+WHITE = _hex(BRAND_TOKENS["colors"]["text_primary"])
+SLATE = _hex(BRAND_TOKENS["colors"]["text_muted"])
 
 
 def load_font(size: int, bold: bool = True):
@@ -79,11 +89,17 @@ def draw_curves(draw: ImageDraw.ImageDraw, x0: int, y0: int, cw: int, ch: int):
     draw.text((rx - 135, ry - 62), "$3.34", fill=RED_SOFT, font=label_font)
 
 
-def draw_badge(draw: ImageDraw.ImageDraw, x: int, y: int, text: str):
+def draw_badge(img: Image.Image, draw: ImageDraw.ImageDraw, x: int, y: int, text: str):
     font = load_font(28, bold=True)
-    draw.rounded_rectangle([x, y, x + 280, y + 58], radius=29, fill=(15, 23, 42), outline=COBALT, width=3)
-    draw.ellipse([x + 20, y + 20, x + 38, y + 38], fill=EMERALD)
-    draw.text((x + 54, y + 13), text, fill=WHITE, font=font)
+    draw.rounded_rectangle([x, y, x + 286, y + 62], radius=31, fill=_hex(BRAND_TOKENS["colors"]["bg_surface"]), outline=COBALT, width=3)
+    if LOGO_PATH.exists():
+        logo = Image.open(LOGO_PATH).convert("RGBA").resize((46, 46), Image.Resampling.LANCZOS)
+        mask = Image.new("L", (46, 46), 0)
+        ImageDraw.Draw(mask).ellipse((0, 0, 46, 46), fill=255)
+        img.paste(logo, (x + 10, y + 8), mask)
+    draw.text((x + 68, y + 15), "Delta", fill=WHITE, font=font)
+    dw = draw.textbbox((0, 0), "Delta", font=font)[2]
+    draw.text((x + 68 + dw, y + 15), "Proof", fill=SKY, font=font)
 
 
 def make_landscape(sb: dict, out_path: Path):
@@ -96,7 +112,7 @@ def make_landscape(sb: dict, out_path: Path):
     draw.rounded_rectangle([590, 90, 1220, 630], radius=28, fill=(12, 20, 36), outline=(38, 52, 74), width=3)
     draw_curves(draw, 630, 130, 550, 460)
 
-    draw_badge(draw, 64, 72, "DELTAPROOF")
+    draw_badge(img, draw, 64, 72, BRAND_TOKENS["brand"].upper())
 
     hook = derive_hook(sb)
     hook_font = load_font(122, bold=True)
@@ -122,7 +138,7 @@ def make_vertical(sb: dict, out_path: Path):
     draw = ImageDraw.Draw(img)
     draw_grid(draw, w, h, step=60)
 
-    draw_badge(draw, 395, 160, "DELTAPROOF")
+    draw_badge(img, draw, 395, 160, BRAND_TOKENS["brand"].upper())
 
     hook = derive_hook(sb)
     hook_font = load_font(154, bold=True)

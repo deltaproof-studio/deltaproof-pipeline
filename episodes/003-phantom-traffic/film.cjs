@@ -1,8 +1,22 @@
-const {createCanvas,GlobalFonts}=require('@napi-rs/canvas');
+const {createCanvas,GlobalFonts,loadImage}=require('@napi-rs/canvas');
 const fs=require('fs'),path=require('path'),{spawn}=require('child_process'),{once}=require('events');
 const root=__dirname, data=require('./storyboard.json');
+const BRAND=require('../../brand/deltaproof-brand-tokens.json');
+const LOGO_PATH=path.join(root,'../../brand',BRAND.youtube_assets.profile_picture||'deltaproof-logo-800x800.png');
 const pi=Math.PI,T=pi*2,clamp=t=>Math.min(1,Math.max(0,t)),ease=t=>clamp(t)**2*(3-2*clamp(t)),mix=(a,b,p)=>a+(b-a)*p;
-const mint='#4DF3C4',red='#FF624B',gold='#FFD35B',ice='#F1F7FF',blue='#69C3FF',grey='#96AFC6',ink='#071221';
+const mint=BRAND.colors.accent_mint,cobalt=BRAND.colors.primary_cobalt,red='#EF4444',gold=BRAND.colors.alert_amber,ice=BRAND.colors.text_primary,blue=BRAND.colors.primary_sky,grey=BRAND.colors.text_muted,ink=BRAND.colors.bg_obsidian,surface=BRAND.colors.bg_surface,gridLine=BRAND.colors.grid_line;
+let brandLogo=null;
+function drawBrandMark(x,y,size,showWordmark=true,align='left',textSize=28){
+ g.font='bold '+textSize+'px "'+font+'"';
+ const dW=g.measureText('Delta').width, pW=g.measureText('Proof').width;
+ const totalW=showWordmark?(size+12+dW+pW):size;
+ const startX=align==='center'?(x-totalW/2):x;
+ if(brandLogo){g.save();g.beginPath();g.arc(startX+size/2,y,size/2,0,T);g.clip();g.drawImage(brandLogo,startX,y-size/2,size,size);g.restore()}
+ if(showWordmark){
+  text('Delta',startX+size+12,y,textSize,ice,'left',W,font,true);
+  text('Proof',startX+size+12+dW,y,textSize,blue,'left',W,font,true);
+ }
+}
 let font='DejaVu Sans',mono='DejaVu Sans Mono';
 if(process.platform==='win32'){font='Arial';mono='Consolas'}
 let g,W,H,vertical,canvas;
@@ -25,7 +39,7 @@ function cached(key,w,h,draw){
 }
 function city(){
  return cached('city'+W,W,H,()=>{
- box(0,0,W,H,gradient(0,0,W,H,'#102840','#030915'));
+ box(0,0,W,H,gradient(0,0,W,H,surface,ink));
  let seed=2837,rand=()=>((seed=seed*16807%2147483647)/2147483647);
  g.save();g.translate(W/2,H/2);g.rotate(-.28);
  for(let y=-1400;y<1400;y+=170)for(let x=-1500;x<1500;x+=230){
@@ -35,7 +49,7 @@ function city(){
  for(let k=0;k<5;k++)if(rand()<.5)box(a+k*6,b+h-2,3,2,rand()<.4?'#ffb359':'#62acff')}
  if(rand()<.4)glow(x,y,43,'#ffc46435')
  }
- g.restore();box(0,0,W,H,'#030b18a6');glow(W*.7,H*.5,H*.7,'#13689a33');
+ g.restore();box(0,0,W,H,'#070D19A6');glow(W*.7,H*.5,H*.7,cobalt+'33');
  })
 }
 function car(x,y,a,len,c,brake=false){
@@ -105,11 +119,11 @@ function cover(v){
  const x=v?540:920,y=v?1090:370,r=v?398:309;
  track(x,y,r,218,0,'follow',.35);
  text('?',x,y-8,r*.94,ice,'center');
- const a=v?90:56,b=v?236:122;
- tag('Δ  DELTAPROOF',a,b,mint,28);
- text('WHO',a,b+130,v?158:141,ice);
- text('STOPPED',a,b+270,v?161:124,red,'left',v?910:506);
- text('TRAFFIC?',a,b+400,v?158:124,ice,'left',v?910:518);
+ const a=v?90:56,b=v?168:122;
+ drawBrandMark(a,b,v?46:42,true,'left',v?32:28);
+ text('WHO',a,b+120,v?154:141,ice);
+ text('STOPPED',a,b+258,v?158:124,red,'left',v?910:506);
+ text('TRAFFIC?',a,b+388,v?154:124,ice,'left',v?910:518);
  let f=snap(218),idx=f.v.findIndex(z=>z<.2),p=f.x[idx]*T/230-pi/2+.35;
  arrow(x+r*.54*Math.cos(p),y+r*.54*Math.sin(p),x+r*.86*Math.cos(p),y+r*.86*Math.sin(p),gold,10);
  fs.writeFileSync(path.join(root,v?'cover-vertical.png':'cover.png'),canvas.toBuffer('image/png'))
@@ -235,9 +249,14 @@ function scene(s,p,t){
  text('Cars',150,207,56);text('Traffic jam',1699,869,53,red,'right')
  }else{
  track(1344,524,351+10*Math.sin(p*4),tm,0,id==='wave'&&p>.18?'dots':'follow');
- ringLabel(1344,524,340,id==='end'?'Δ':id==='cold'?'22':'↻',id==='end'?'DELTAPROOF':id==='cold'?'CARS':'DIRECTION')
+ if(id==='end'){
+  if(brandLogo){g.save();g.beginPath();g.arc(1344,474,104,0,T);g.clip();g.drawImage(brandLogo,1344-104,474-104,208,208);g.restore()}
+  text(BRAND.handle,1344,626,42,ice,'center',420,mono);
+ }else{
+  ringLabel(1344,524,340,id==='cold'?'22':'↻',id==='cold'?'CARS':'DIRECTION');
+ }
  let a=id==='cold'?['One tap.','A full stop.','Nearly 3 minutes later.']:id==='end'?['You went','one way.','The jam went the other.']:['One road.','Two motions.','Follow the white dot.'];
- tag(id==='end'?'Δ   DELTAPROOF':'THE PHANTOM JAM',102,283,mint);
+ if(id==='end')drawBrandMark(102,283,38,true,'left',28);else tag('THE PHANTOM JAM',102,283,mint);
  text(a[0],94,413,111,ice,'left',777);text(a[1],94,543,111,p>.25?red:ice,'left',798);text(a[2],102,685,48,grey,'left',799);
  tag('CARS',110,789,mint,35);arrow(274,789,274+470*(.22+.78*ease(p*3)),789,mint,6);tag('JAM',657,865,red,35);arrow(610,865,610-488*(.22+.78*ease(p*3)),865,red,6)
  }
@@ -299,11 +318,11 @@ function draw(s,p,t,index,total,props,elapsed){
  g.translate(W/2,H/2);g.scale(z,z);g.translate(-W/2,-H/2);
  scene(s,p,t);g.restore();
  if(vertical){
- text('Δ   DELTAPROOF',540,130,27,mint,'center',880,mono);
+ g.font='bold 30px "'+font+'"';drawBrandMark(540,126,42,true,'center',30);
  text(props.hookHeadline,529,192,53,ice,'center',886)
  }else{
- box(0,0,W,112,gradient(0,0,0,112,'#030918fc','#03091800'));
- tag('Δ  DELTAPROOF',86,62,mint,31);text(String(index+1).padStart(2,'0')+'   /   '+s.title.toUpperCase(),1830,62,31,ice,'right',1230,mono)
+ box(0,0,W,112,gradient(0,0,0,112,'#070D19FC','#070D1900'));
+ drawBrandMark(86,60,40,true,'left',30);text(String(index+1).padStart(2,'0')+'   /   '+s.title.toUpperCase(),1830,60,29,ice,'right',1230,mono)
  }
  captions(props.words||[],elapsed);
  box(0,H-7,W,7,'#263749');box(0,H-7,W*(index+p)/total,7,mint);
@@ -343,6 +362,7 @@ async function render(name){
 }
 async function main(){
  fs.mkdirSync(path.join(root,'tmp'),{recursive:true});
+ brandLogo=await loadImage(LOGO_PATH);
  if(process.argv[2]==='render'){for(let n of ['long','short-01','short-02'])await render(n)}
  else {cover(false);cover(true);previews()}
 }

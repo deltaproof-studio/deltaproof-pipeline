@@ -12,6 +12,9 @@ description: End-to-end automated video producer for DeltaProof (@DeltaProof). S
 
 ## Brand & Monetization Guardrails (Non-Negotiable)
 - **Channel:** `DeltaProof` (`@DeltaProof`) — Visual Systems, Math & Money Mechanics in neutral **US English** targeting US/UK/CA/AU audiences.
+- **Single Brand Source of Truth (Enforced by `scripts/preflight.py`):**
+  - ALWAYS load colors/specs from `brand/deltaproof-brand-tokens.json` — never hardcode drifted palettes.
+  - ALWAYS render the official **`brand/deltaproof-logo-800x800.png`** or **`brand/deltaproof-logo.svg`** mark in thumbnails, intros, outros, and video headers — **NEVER** fake the logo with a plain text `'Δ DELTAPROOF'` glyph.
 - **YouTube AI / Inauthentic Content Compliance:**
   - Every narration beat MUST have a bespoke visual (chart, equation, payoff matrix, flow diagram, or kinetic callout) — never static slideshows or looped stock clips.
   - **NEVER** roleplay an AI financial advisor, doctor, or lawyer. Explain verifiable math, incentives, history, and algorithms with cited on-screen sources.

@@ -199,7 +199,7 @@ export const IntroCard: React.FC<{ title: string }> = ({ title }) => {
             marginBottom: 14,
           }}
         >
-          DELTA<span style={{ color: DELTA_THEME.accentMint }}>PROOF</span>
+          DELTA<span style={{ color: DELTA_THEME.primarySky }}>PROOF</span>
         </div>
         <div
           style={{
