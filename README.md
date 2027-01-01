@@ -6,12 +6,16 @@ Automated, narration-first YouTube production pipeline for **DeltaProof (`@Delta
 1. Unzip this folder and open it in **Antigravity**.
 2. Prompt Antigravity:
    > `Follow START_HERE_ANTIGRAVITY.md and set up DeltaProof end-to-end.`
-3. Once setup finishes, create any new episode with one prompt:
+3. Once setup finishes, let DeltaProof autonomously research, score, pick, and produce its next episode with one prompt:
+   > `Generate next video for DeltaProof`
+   Or override with a specific topic anytime:
    > `Generate a video for DeltaProof: Why 1% Better Every Day Breaks in Real Life`
 
 ## Repository Layout
 - `.agents/skills/deltaproof-bootstrap/SKILL.md` — Automated environment & browser setup skill.
-- `.agents/skills/deltaproof-producer/SKILL.md` — End-to-end script → TTS → word alignment → Remotion/Manim → FFmpeg → Cloudflare R2 skill.
+- `.agents/skills/deltaproof-producer/SKILL.md` — Autonomous Step 0 topic discovery + end-to-end script → TTS → word alignment → Remotion/Manim → FFmpeg → Cloudflare R2 skill.
+- `topics/published_topics.json` — Topic memory preventing duplicate topics/angles and tracking pillar rotation.
+- `topics/backlog.json` — Scored candidate topic backlog (`title`, `angle`, `pillar`, `hook_short`, `rpm_score`, `visual_score`, `sources`, `status`).
 - `brand/` — Verified DeltaProof 800×800 logo, 2560×1440 banner, 150×150 watermark, SVG master, and `deltaproof-brand-tokens.json`.
 - `schemas/storyboard.schema.json` — Strict JSON contract shared by 16:9 long-form and 9:16 Shorts compositions.
 - `episodes/001-why-airlines-are-banks/storyboard.json` — Ready-to-render launch episode template.

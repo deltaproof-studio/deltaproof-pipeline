@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "channel": "DeltaProof",
+  "last_researched_at": null,
+  "scoring_rubric": {
+    "rpm_score": "1-10 US/UK/CA/AU Tier-1 advertiser RPM potential",
+    "visual_score": "1-10 bespoke Manim/Remotion visual wow-factor (equations, curves, flows, payoff matrices)",
+    "hook_score": "1-10 3-second Shorts hookability and curiosity gap",
+    "policy_score": "1-10 YouTube Inauthentic-Content & AI-persona safety (verifiable math/systems only, no financial/medical/legal advice)"
+  },
+  "candidates": []
+}

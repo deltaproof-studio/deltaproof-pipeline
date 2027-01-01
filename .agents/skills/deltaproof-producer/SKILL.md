@@ -1,8 +1,14 @@
 ---
 name: deltaproof-producer
-description: End-to-end automated video producer for DeltaProof (@DeltaProof). Given a single topic prompt, researches verified facts, writes a narration-first storyboard.json, generates Gemini TTS audio, extracts word-level timestamps via faster-whisper, builds bespoke Remotion/Manim scenes, renders 16:9 long-form (>8 min) + native 9:16 Shorts locally or on GitHub Actions, normalizes audio to -14 LUFS, and uploads outputs + manifest.json to Cloudflare R2.
+description: End-to-end automated video producer for DeltaProof (@DeltaProof). Supports zero-topic autonomous discovery ("Generate next video for DeltaProof") and explicit topic overrides ("Generate a video for DeltaProof: <topic>"). Researches verified facts, writes a narration-first storyboard.json, generates Gemini TTS audio, extracts word-level timestamps via faster-whisper, builds bespoke Remotion/Manim scenes, renders 16:9 long-form (>8 min) + native 9:16 Shorts locally or on GitHub Actions, normalizes audio to -14 LUFS, and uploads outputs + manifest.json to Cloudflare R2.
 ---
 # DeltaProof Producer Skill
+
+## Triggers
+- **Autonomous mode (no topic supplied):** `Generate next video for DeltaProof`
+  - Runs **Step 0 — Autonomous Topic Discovery & Selection**, auto-picks the #1 highest-scoring unused topic without waiting for approval, and proceeds straight through **Steps 1–6**.
+- **Explicit topic override:** `Generate a video for DeltaProof: <TOPIC>`
+  - Skips Step 0 research/selection (still checks `topics/published_topics.json` to avoid repeating an identical angle), then executes **Steps 1–6**.
 
 ## Brand & Monetization Guardrails (Non-Negotiable)
 - **Channel:** `DeltaProof` (`@DeltaProof`) — Visual Systems, Math & Money Mechanics in neutral **US English** targeting US/UK/CA/AU audiences.
@@ -16,26 +22,58 @@ description: End-to-end automated video producer for DeltaProof (@DeltaProof). G
   - **Long-form target:** `8–11 minutes` (unlocks mid-roll ads) with a high-curiosity first 30 seconds.
   - **Shorts target:** Extract `2–3` self-contained `30–45s` clips with a 4–7 word hook in the upper safe zone (`y: 220..460` on 1080×1920) and a clean loop ending.
 
-## Deterministic 6-Step Execution Loop
-When the user says `Generate a video for DeltaProof: <TOPIC>`:
+## Deterministic 7-Step Execution Loop (Step 0 + Steps 1–6)
 
-1. **Research & Fact-Check:**
-   - Gather verifiable statistics, equations, and primary source names/URLs for `<TOPIC>`. Never invent numbers.
-2. **Author `episodes/<slug>/storyboard.json`:**
-   - Follow `schemas/storyboard.schema.json` strictly.
-   - Include `metadata` (US-focused title, description with cited sources + SaaS affiliate/GitHub Sponsors slots, tags, upload schedule hint ~12:30 AM IST / 2:00 PM EST), `scenes[]` (16:9 master), and `shorts[]` (2–3 native 9:16 cuts referencing scene ranges + custom upper-zone hook text).
-   - Validate against `schemas/storyboard.schema.json`.
-3. **Narration-First Audio + Word Alignment:**
-   - Run `python3 scripts/generate_tts.py --storyboard episodes/<slug>/storyboard.json` (uses user's free Gemini API TTS batching).
-   - Run `python3 scripts/align_audio.py --episode episodes/<slug>` (uses `faster-whisper` to produce `timing.json` with exact word-level start/end timestamps + `captions.srt`).
-   - Update scene frame durations from `timing.json` BEFORE rendering so audio and visuals never drift.
-4. **Build / Update Code Scenes:**
-   - Use `brand/deltaproof-brand-tokens.json` (`#070D19` obsidian, `#3B82F6` cobalt, `#10B981` emerald, `#F59E0B` amber).
-   - For math/geometry/curve scenes, generate a Python scene inheriting from `manim_scenes/base_scene.py` and render transparent/dark MP4 clips into `episodes/<slug>/assets/`.
-   - Wire `episodes/<slug>/storyboard.json` + `timing.json` into `remotion/src/compositions/DeltaProofEpisode.tsx` (16:9) and `DeltaProofShort.tsx` (9:16).
-5. **Render & Post-Process:**
-   - **Cloud (default, $0):** Commit `episodes/<slug>/storyboard.json` (and any custom Manim/Remotion scene files), push to public repo, and dispatch `.github/workflows/render-episode.yml`.
-   - **Local (Samsung Galaxy Book 2):** Always pass `--concurrency=1` and `VIDEO_CACHE_SIZE_IN_BYTES=2097152000`.
-   - Run `python3 scripts/postprocess_ffmpeg.py --episode episodes/<slug>` to enforce `-14 LUFS`, strip leading dead air, and verify streams via `ffprobe`.
-6. **Upload to Cloudflare R2:**
-   - Run `python3 scripts/upload_to_r2.py --episode episodes/<slug>` to upload `master-16x9.mp4`, `short-*.mp4`, `captions.srt`, and `manifest.json` so the user's existing API scheduler picks it up automatically.
+### Step 0 — Autonomous Topic Discovery & Selection (Zero-Topic Mode)
+When the user says `Generate next video for DeltaProof` (no topic provided):
+1. **Load memory & enforce pillar rotation:**
+   - Read `topics/published_topics.json`, `topics/backlog.json`, and existing folder names under `episodes/`.
+   - Never repeat a previously covered topic, slug, or core angle.
+   - Check the pillar of the most recently published episode and prioritize rotating across the four core pillars:
+     1. `Money & Economic Mechanics`
+     2. `Math & Probability Paradoxes`
+     3. `Game Theory & Incentives`
+     4. `AI & Tech Systems`
+2. **Research live trends (US/UK/CA/AU audience):**
+   - Search live web, YouTube, Hacker News, and tech/finance discussions for timely, evergreen-friendly systems questions in neutral **US English** with strong Tier-1 advertiser interest.
+3. **Generate & score 5 concrete candidate ideas:**
+   - Score each candidate `1–10` on all four dimensions:
+     - `rpm_score` — US/Tier-1 advertiser RPM potential
+     - `visual_score` — bespoke Manim/Remotion visual wow-factor (curves, payoff matrices, simulations, flow diagrams)
+     - `hook_score` — 3-second Shorts hookability and curiosity gap
+     - `policy_score` — 100% YouTube Inauthentic-Content & AI-persona policy safety (strictly verifiable math/systems mechanics — never personal financial, medical, or legal advice)
+   - Store each candidate with:
+     - `title`, `angle`, `pillar`, `hook_short`, `rpm_score`, `visual_score`, `hook_score`, `policy_score`, `total_score`, `sources`, and `status` (`candidate`, `in_progress`, or `published`).
+   - Save the top 5 into `topics/backlog.json` (preserving any older unused candidates if helpful, or replacing stale candidates cleanly) and update `last_researched_at`.
+4. **Auto-select & proceed immediately:**
+   - Automatically pick the **#1 highest-scoring unused topic** (preferring pillar rotation and requiring `policy_score >= 9`).
+   - Mark that entry `status: "in_progress"` in `topics/backlog.json`.
+   - Do **NOT** pause or wait for topic approval — proceed directly into Steps 1–6.
+   - Once the episode is successfully produced/uploaded, set its backlog entry to `status: "published"` and append a record (`episode_slug`, `title`, `angle`, `pillar`, `status`, `published_at`) to `topics/published_topics.json`.
+
+### Step 1 — Research & Fact-Check
+- Gather verifiable statistics, equations, and primary source names/URLs for the selected `<TOPIC>`. Never invent numbers.
+
+### Step 2 — Author `episodes/<slug>/storyboard.json`
+- Follow `schemas/storyboard.schema.json` strictly.
+- Include `metadata` (US-focused title, description with cited sources + SaaS affiliate/GitHub Sponsors slots, tags, upload schedule hint ~12:30 AM IST / 2:00 PM EST), `scenes[]` (16:9 master), and `shorts[]` (2–3 native 9:16 cuts referencing scene ranges + custom upper-zone hook text).
+- Validate against `schemas/storyboard.schema.json`.
+
+### Step 3 — Narration-First Audio + Word Alignment
+- Run `python3 scripts/generate_tts.py --storyboard episodes/<slug>/storyboard.json` (uses user's free Gemini API TTS batching).
+- Run `python3 scripts/align_audio.py --episode episodes/<slug>` (uses `faster-whisper` to produce `timing.json` with exact word-level start/end timestamps + `captions.srt`).
+- Update scene frame durations from `timing.json` BEFORE rendering so audio and visuals never drift.
+
+### Step 4 — Build / Update Code Scenes
+- Use `brand/deltaproof-brand-tokens.json` (`#070D19` obsidian, `#3B82F6` cobalt, `#10B981` emerald, `#F59E0B` amber).
+- For math/geometry/curve scenes, generate a Python scene inheriting from `manim_scenes/base_scene.py` and render transparent/dark MP4 clips into `episodes/<slug>/assets/`.
+- Wire `episodes/<slug>/storyboard.json` + `timing.json` into `remotion/src/compositions/DeltaProofEpisode.tsx` (16:9) and `DeltaProofShort.tsx` (9:16).
+
+### Step 5 — Render & Post-Process
+- **Cloud (default, $0):** Commit `episodes/<slug>/storyboard.json` (and any custom Manim/Remotion scene files), push to public repo, and dispatch `.github/workflows/render-episode.yml`.
+- **Local (Samsung Galaxy Book 2):** Always pass `--concurrency=1` and `VIDEO_CACHE_SIZE_IN_BYTES=2097152000`.
+- Run `python3 scripts/postprocess_ffmpeg.py --episode episodes/<slug>` to enforce `-14 LUFS`, strip leading dead air, and verify streams via `ffprobe`.
+
+### Step 6 — Upload to Cloudflare R2 & Update Topic Memory
+- Run `python3 scripts/upload_to_r2.py --episode episodes/<slug>` to upload `master-16x9.mp4`, `short-*.mp4`, `captions.srt`, and `manifest.json` so the user's existing API scheduler picks it up automatically.
+- Update `topics/backlog.json` (`status: "published"`) and append the finished episode to `topics/published_topics.json` so future autonomous runs never repeat it.

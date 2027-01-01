@@ -40,7 +40,11 @@ def main():
     from google import genai
     from google.genai import types
 
-    client = genai.Client(api_key=api_key)
+    api_version = os.getenv("GEMINI_API_VERSION", "v1beta")
+    client = genai.Client(
+        api_key=api_key,
+        http_options=types.HttpOptions(api_version=api_version),
+    )
     model = os.getenv("GEMINI_TTS_MODEL", "gemini-2.5-flash-preview-tts")
     voice = os.getenv("GEMINI_TTS_VOICE", "Charon")
 
