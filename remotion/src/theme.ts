@@ -1,0 +1,16 @@
+export const DELTA_THEME = {
+  bgObsidian: '#070D19',
+  bgSurface: '#0F172A',
+  gridLine: '#1E293B',
+  primaryCobalt: '#3B82F6',
+  primarySky: '#38BDF8',
+  accentEmerald: '#10B981',
+  accentMint: '#34D399',
+  alertAmber: '#F59E0B',
+  textPrimary: '#F8FAFC',
+  textSecondary: '#CBD5E1',
+  textMuted: '#94A3B8',
+  fontDisplay: '"Space Grotesk", system-ui, sans-serif',
+  fontBody: '"Plus Jakarta Sans", system-ui, sans-serif',
+  fontMono: '"Roboto Mono", monospace',
+} as const;

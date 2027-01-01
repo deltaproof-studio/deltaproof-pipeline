@@ -1,0 +1,15 @@
+.env
+.env.local
+.venv/
+__pycache__/
+*.pyc
+node_modules/
+remotion/node_modules/
+remotion/out/
+out/
+episodes/*/audio/
+episodes/*/renders/
+episodes/*/tmp/
+media/
+.DS_Store
+Thumbs.db

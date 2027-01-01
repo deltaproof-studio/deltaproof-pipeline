@@ -1,0 +1,77 @@
+name: Render DeltaProof Episode ($0 Public Runner)
+
+on:
+  workflow_dispatch:
+    inputs:
+      episode_slug:
+        description: "Episode folder name inside episodes/ (e.g. 001-why-airlines-are-banks)"
+        required: true
+        default: "001-why-airlines-are-banks"
+      upload_r2:
+        description: "Upload finished MP4s + manifest.json to Cloudflare R2"
+        type: boolean
+        default: true
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
+      R2_PUBLIC_BASE_URL: ${{ secrets.R2_PUBLIC_BASE_URL }}
+      REMOTION_CONCURRENCY: "2"
+      VIDEO_CACHE_SIZE_IN_BYTES: "2097152000"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: "remotion/package.json"
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install FFmpeg & Python deps
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          pip install -r requirements.txt
+
+      - name: Install Remotion deps
+        working-directory: remotion
+        run: npm install
+
+      - name: Validate storyboard JSON
+        run: |
+          python3 -c "import json, jsonschema; jsonschema.validate(json.load(open('episodes/${{ inputs.episode_slug }}/storyboard.json')), json.load(open('schemas/storyboard.schema.json'))); print('STORYBOARD VALID')"
+
+      - name: Generate Gemini TTS & Word Alignment
+        if: ${{ env.GEMINI_API_KEY != '' }}
+        run: |
+          python3 scripts/generate_tts.py --storyboard "episodes/${{ inputs.episode_slug }}/storyboard.json"
+          python3 scripts/align_audio.py --episode "episodes/${{ inputs.episode_slug }}"
+
+      - name: Render 16:9 Long-Form & 9:16 Short via Remotion
+        working-directory: remotion
+        run: |
+          mkdir -p "../episodes/${{ inputs.episode_slug }}/renders"
+          npx remotion render src/index.ts DeltaProofLong "../episodes/${{ inputs.episode_slug }}/renders/raw-master-16x9.mp4" --concurrency=${REMOTION_CONCURRENCY}
+          npx remotion render src/index.ts DeltaProofShort "../episodes/${{ inputs.episode_slug }}/renders/raw-short-01.mp4" --concurrency=${REMOTION_CONCURRENCY}
+
+      - name: Normalize Audio (-14 LUFS) & FFprobe QC
+        run: python3 scripts/postprocess_ffmpeg.py --episode "episodes/${{ inputs.episode_slug }}"
+
+      - name: Upload Finished Videos & Manifest to Cloudflare R2
+        if: ${{ inputs.upload_r2 }}
+        run: python3 scripts/upload_to_r2.py --episode "episodes/${{ inputs.episode_slug }}"

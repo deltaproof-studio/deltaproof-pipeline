@@ -1,0 +1,96 @@
+{
+  "episode_slug": "001-why-airlines-are-banks",
+  "metadata": {
+    "title": "Why Airlines Are Actually Banks (The Math Behind Frequent Flyer Miles)",
+    "description": "Most major airlines barely break even flying planes\u2014yet their loyalty programs are valued higher than the airlines themselves. Here is the math behind how frequent flyer miles work like a private central bank.\n\nBuilt programmatically with Remotion & Manim.\nSource code & templates: https://github.com/sponsors/YOUR_HANDLE",
+    "tags": [
+      "DeltaProof",
+      "economics explained",
+      "how airlines make money",
+      "frequent flyer miles math",
+      "visual explainer",
+      "systems thinking"
+    ],
+    "sources": [
+      {
+        "label": "SEC 10-K Filings (Delta, United, American Airlines)",
+        "url": "https://www.sec.gov/edgar/searchedgar/companysearch"
+      },
+      {
+        "label": "US DOT Loyalty Program Valuation Reports",
+        "url": "https://www.transportation.gov/"
+      }
+    ],
+    "affiliate_cta": "Tools we use to automate research & workflows (affiliate): [INSERT_SAAS_LINK]"
+  },
+  "scenes": [
+    {
+      "id": "s1-hook",
+      "title": "The Airline Paradox",
+      "narration": "Flying a Boeing 737 across the United States often earns an airline less profit per seat than a cup of airport coffee. Yet those same airlines generate billions of dollars every year\u2014by acting like banks.",
+      "visual_type": "metric_reveal",
+      "accent_color": "#F59E0B",
+      "on_screen_metric": "$20B+",
+      "on_screen_subtext": "Loyalty program valuations often exceed the airline's entire flight business",
+      "source_citation": "Public airline SEC filings"
+    },
+    {
+      "id": "s2-mint",
+      "title": "Printing Private Currency",
+      "narration": "Every time you swipe a co-branded credit card, the bank buys miles directly from the airline in cash\u2014usually between one and two cents per mile. The airline mints those miles at nearly zero marginal cost.",
+      "visual_type": "flow_diagram",
+      "accent_color": "#3B82F6",
+      "on_screen_metric": "1\u00a2 \u2013 2\u00a2 / mile",
+      "on_screen_subtext": "Banks pay cash upfront; airlines record miles as deferred liability",
+      "data_points": [
+        {
+          "label": "Card Swipe",
+          "value": 100,
+          "unit": "$"
+        },
+        {
+          "label": "Bank Buys Miles",
+          "value": 2,
+          "unit": "$"
+        },
+        {
+          "label": "Seat Redemption Cost",
+          "value": 0.4,
+          "unit": "$"
+        }
+      ]
+    },
+    {
+      "id": "s3-breakage",
+      "title": "The Breakage & Devaluation Lever",
+      "narration": "Unlike a normal bank, an airline controls both the supply of its currency and the price of every seat. Unredeemed miles expire or sit idle\u2014a pure-margin windfall called breakage\u2014while dynamic award charts quietly devalue the rest.",
+      "visual_type": "bar_comparison",
+      "accent_color": "#10B981",
+      "on_screen_metric": "High-Margin Float",
+      "on_screen_subtext": "Cash received today vs. empty seats filled months later",
+      "data_points": [
+        {
+          "label": "Ticket Margin",
+          "value": 4,
+          "unit": "%"
+        },
+        {
+          "label": "Loyalty Margin",
+          "value": 45,
+          "unit": "%"
+        }
+      ]
+    }
+  ],
+  "shorts": [
+    {
+      "id": "short-01",
+      "hook_headline": "WHY AIRLINES ARE SECRETLY BANKS",
+      "scene_ids": [
+        "s1-hook",
+        "s2-mint"
+      ],
+      "cta_line": "Full math breakdown linked below on DeltaProof."
+    }
+  ]
+}

@@ -1,0 +1,171 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DeltaProof Episode Storyboard",
+  "type": "object",
+  "required": [
+    "episode_slug",
+    "metadata",
+    "scenes",
+    "shorts"
+  ],
+  "properties": {
+    "episode_slug": {
+      "type": "string",
+      "pattern": "^[0-9]{3}-[a-z0-9-]+$"
+    },
+    "metadata": {
+      "type": "object",
+      "required": [
+        "title",
+        "description",
+        "tags",
+        "sources"
+      ],
+      "properties": {
+        "title": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "description": {
+          "type": "string"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "label",
+              "url"
+            ],
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "affiliate_cta": {
+          "type": "string"
+        }
+      }
+    },
+    "scenes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "narration",
+          "visual_type",
+          "accent_color"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "narration": {
+            "type": "string"
+          },
+          "visual_type": {
+            "type": "string",
+            "enum": [
+              "metric_reveal",
+              "bar_comparison",
+              "curve_simulation",
+              "flow_diagram",
+              "manim_clip",
+              "quote_callout"
+            ]
+          },
+          "accent_color": {
+            "type": "string",
+            "enum": [
+              "#3B82F6",
+              "#10B981",
+              "#F59E0B",
+              "#38BDF8"
+            ]
+          },
+          "on_screen_metric": {
+            "type": "string"
+          },
+          "on_screen_subtext": {
+            "type": "string"
+          },
+          "data_points": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "label",
+                "value"
+              ],
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "number"
+                },
+                "unit": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "manim_scene_class": {
+            "type": "string"
+          },
+          "source_citation": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "shorts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "hook_headline",
+          "scene_ids",
+          "cta_line"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "hook_headline": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "scene_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "cta_line": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

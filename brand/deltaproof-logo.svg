@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800">
+  <defs>
+    <linearGradient id="deltaGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#2563EB"/>
+      <stop offset="55%" stop-color="#3B82F6"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
+    <linearGradient id="proofGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#059669"/>
+      <stop offset="100%" stop-color="#34D399"/>
+    </linearGradient>
+  </defs>
+  <line x1="400" y1="190" x2="400" y2="574" stroke="#94A3B8" stroke-opacity="0.24" stroke-width="3.5" stroke-dasharray="14 12"/>
+  <line x1="270" y1="446" x2="530" y2="446" stroke="#94A3B8" stroke-opacity="0.18" stroke-width="2.5"/>
+  <polygon points="400,168 618,582 182,582" fill="rgba(37,99,235,0.10)" stroke="url(#deltaGrad)" stroke-width="34" stroke-linejoin="round"/>
+  <path d="M 254,536 C 356,526 410,405 514,296" fill="none" stroke="url(#proofGrad)" stroke-width="28" stroke-linecap="round"/>
+  <circle cx="514" cy="296" r="23" fill="#34D399"/>
+  <circle cx="514" cy="296" r="10.5" fill="#070D19"/>
+  <circle cx="400" cy="168" r="11" fill="#7DD3FC"/>
+  <circle cx="254" cy="536" r="10" fill="#10B981"/>
+</svg>

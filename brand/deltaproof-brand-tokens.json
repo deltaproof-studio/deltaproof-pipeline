@@ -1,0 +1,47 @@
+{
+  "brand": "DeltaProof",
+  "handle": "@DeltaProof",
+  "tagline": "Hidden math, incentives & systems \u2014 visualized",
+  "colors": {
+    "bg_obsidian": "#070D19",
+    "bg_surface": "#0F172A",
+    "grid_line": "#1E293B",
+    "primary_cobalt": "#3B82F6",
+    "primary_sky": "#38BDF8",
+    "accent_emerald": "#10B981",
+    "accent_mint": "#34D399",
+    "alert_amber": "#F59E0B",
+    "text_primary": "#F8FAFC",
+    "text_secondary": "#CBD5E1",
+    "text_muted": "#94A3B8"
+  },
+  "typography": {
+    "display": "Space Grotesk",
+    "body": "Plus Jakarta Sans",
+    "mono": "Roboto Mono"
+  },
+  "video_specs": {
+    "long_form": {
+      "width": 1920,
+      "height": 1080,
+      "fps": 30,
+      "target_lufs": -14
+    },
+    "shorts": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 30,
+      "target_lufs": -14,
+      "upper_hook_safe_y": [
+        220,
+        460
+      ]
+    }
+  },
+  "youtube_assets": {
+    "profile_picture": "deltaproof-logo-800x800.png",
+    "banner": "deltaproof-banner-2560x1440.png",
+    "watermark": "deltaproof-watermark-150x150.png",
+    "vector_master": "deltaproof-logo.svg"
+  }
+}
