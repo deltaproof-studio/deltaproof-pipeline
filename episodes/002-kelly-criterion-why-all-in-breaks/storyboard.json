@@ -1,8 +1,8 @@
 {
   "episode_slug": "002-kelly-criterion-why-all-in-breaks",
   "metadata": {
-    "title": "Why Betting Everything on a 60% Winning Coin Still Bankrupts You",
-    "description": "Imagine a coin that lands on heads 60% of the time and pays double your bet. Most people assume going big maximizes wealth. In reality, betting 50% per flip shrinks the median bankroll by 97% in just 100 flips.\n\nIn this episode of DeltaProof, we break down the exact math Bell Labs physicist John Kelly Jr. proved in 1956—why multiplicative compounding breaks linear intuition, why double Kelly turns growth negative, and why applied mathematicians cut their bet size in half.\n\nChapters:\n0:00 The 60% Winning Coin Trap\n0:26 Average vs. Time (25 Simulated Paths)\n0:52 The Multiplication Penalty ($100 → $150 → $75)\n1:16 Bell Labs 1956 & The Kelly Curve\n1:42 The Overbetting Cliff (7.49× vs 0.78×)\n2:08 Why Mathematicians Use Half Kelly\n\nPrimary Sources:\n- J. L. Kelly Jr. (1956), 'A New Interpretation of Information Rate', Bell System Technical Journal\n- Ole Peters (2019), 'The ergodicity problem in economics', Nature Physics\n- Edward O. Thorp — Kelly Capital Growth Analysis\n\nEducational probability & systems math only — not financial, legal, or investment advice. Animations generated programmatically in code with Remotion.\n\n#DeltaProof #KellyCriterion #Probability #MathExplained #SystemsThinking",
+    "title": "How 60 Wins in 100 Coin Flips Can Turn $100 Into $3",
+    "description": "You win 60 flips and lose 40. Where did the other $97 go?\n\nStart with $100 and risk half your current balance on each flip. A win takes you to $150. One loss leaves you with $75. Replay 60 wins and 40 losses at different stakes and the ending balances range from $3.34 to $748.99.\n\nThis probability experiment assumes independent flips, a 60% chance of heads and even payouts. It shows how the Kelly criterion maximizes long-run growth under those assumptions. It is not betting or investment advice.\n\n0:00 The winning coin\n0:21 A crowd versus one player\n0:50 How $100 becomes $75\n1:12 The Kelly criterion\n1:42 When doubling the stake backfires\n2:06 Half Kelly and one-flip risk\n\nFurther reading\nJ. L. Kelly Jr. (1956), A New Interpretation of Information Rate\nOle Peters (2019), The ergodicity problem in economics\n\n#Probability #KellyCriterion #MathExplained",
     "tags": [
       "DeltaProof",
       "Kelly criterion",
@@ -47,9 +47,21 @@
       "on_screen_metric": "× 0 = 0",
       "on_screen_subtext": "Ensemble average (+20%/flip) vs. multiplicative path over time (absorbing ruin)",
       "data_points": [
-        { "label": "Win Multiplier (f=50%)", "value": 1.5, "unit": "x" },
-        { "label": "Loss Multiplier (f=50%)", "value": 0.5, "unit": "x" },
-        { "label": "Win + Loss Pair", "value": 0.75, "unit": "x" }
+        {
+          "label": "Win Multiplier (f=50%)",
+          "value": 1.5,
+          "unit": "x"
+        },
+        {
+          "label": "Loss Multiplier (f=50%)",
+          "value": 0.5,
+          "unit": "x"
+        },
+        {
+          "label": "Win + Loss Pair",
+          "value": 0.75,
+          "unit": "x"
+        }
       ],
       "source_citation": "Ole Peters (2019), Nature Physics"
     },
@@ -62,9 +74,21 @@
       "on_screen_metric": "1.5 × 0.5 = 0.75",
       "on_screen_subtext": "1 win + 1 loss at 50% bet size leaves you down 25%",
       "data_points": [
-        { "label": "Start", "value": 100, "unit": "$" },
-        { "label": "After 1 Win", "value": 150, "unit": "$" },
-        { "label": "After 1 Loss", "value": 75, "unit": "$" }
+        {
+          "label": "Start",
+          "value": 100,
+          "unit": "$"
+        },
+        {
+          "label": "After 1 Win",
+          "value": 150,
+          "unit": "$"
+        },
+        {
+          "label": "After 1 Loss",
+          "value": 75,
+          "unit": "$"
+        }
       ]
     },
     {
@@ -76,11 +100,31 @@
       "on_screen_metric": "f* = 2p − 1 = 20%",
       "on_screen_subtext": "Full Kelly maximizes g(f) = p·ln(1+f) + q·ln(1−f) at +2.03% per flip",
       "data_points": [
-        { "label": "f = 10% (Half Kelly)", "value": 1.52, "unit": "%/flip" },
-        { "label": "f = 20% (Full Kelly)", "value": 2.03, "unit": "%/flip" },
-        { "label": "f = 30% (Overbet)", "value": 1.49, "unit": "%/flip" },
-        { "label": "f = 40% (2× Kelly)", "value": -0.24, "unit": "%/flip" },
-        { "label": "f = 50%", "value": -3.34, "unit": "%/flip" }
+        {
+          "label": "f = 10% (Half Kelly)",
+          "value": 1.52,
+          "unit": "%/flip"
+        },
+        {
+          "label": "f = 20% (Full Kelly)",
+          "value": 2.03,
+          "unit": "%/flip"
+        },
+        {
+          "label": "f = 30% (Overbet)",
+          "value": 1.49,
+          "unit": "%/flip"
+        },
+        {
+          "label": "f = 40% (2× Kelly)",
+          "value": -0.24,
+          "unit": "%/flip"
+        },
+        {
+          "label": "f = 50%",
+          "value": -3.34,
+          "unit": "%/flip"
+        }
       ],
       "source_citation": "J. L. Kelly Jr. (1956), Bell System Technical Journal"
     },
@@ -93,36 +137,66 @@
       "on_screen_metric": "7.49x vs 0.78x",
       "on_screen_subtext": "Median balance after 100 flips: Full Kelly (20%) vs. Double Kelly (40%)",
       "data_points": [
-        { "label": "5% Bet", "value": 2.4, "unit": "x" },
-        { "label": "10% Half Kelly", "value": 4.5, "unit": "x" },
-        { "label": "20% Full Kelly", "value": 7.49, "unit": "x" },
-        { "label": "40% Double Kelly", "value": 0.78, "unit": "x" },
-        { "label": "50% Bet", "value": 0.03, "unit": "x" }
+        {
+          "label": "5% Bet",
+          "value": 2.4,
+          "unit": "x"
+        },
+        {
+          "label": "10% Half Kelly",
+          "value": 4.5,
+          "unit": "x"
+        },
+        {
+          "label": "20% Full Kelly",
+          "value": 7.49,
+          "unit": "x"
+        },
+        {
+          "label": "40% Double Kelly",
+          "value": 0.78,
+          "unit": "x"
+        },
+        {
+          "label": "50% Bet",
+          "value": 0.03,
+          "unit": "x"
+        }
       ]
     },
     {
       "id": "s6-half-kelly",
-      "title": "Why Mathematicians Cut It In Half",
+      "title": "Half Kelly and One-Flip Risk",
       "narration": "Because the peak of the curve is nearly flat while the cliff beyond it is steep, Edward Thorp and applied mathematicians almost always use Half Kelly. Cutting the bet from twenty percent to ten percent keeps seventy-five percent of the optimal growth rate—growing four point five times over one hundred flips—while slashing variance by seventy-five percent. In multiplicative systems, survival is what unlocks compounding.",
       "visual_type": "quote_callout",
       "accent_color": "#10B981",
       "on_screen_metric": "75% Growth · 25% Variance",
-      "on_screen_subtext": "Half Kelly (10%): +1.52%/flip median growth with a quarter of the variance",
+      "on_screen_subtext": "10% stake: one quarter of the one-flip return variance",
       "source_citation": "Edward O. Thorp — Kelly Capital Growth Analysis"
     }
   ],
   "shorts": [
     {
       "id": "short-01",
-      "hook_headline": "A 60% WINNING COIN STILL BANKRUPTS YOU",
-      "scene_ids": ["s1-hook", "s3-asymmetry", "s4-kelly-formula"],
-      "cta_line": "Full Kelly curve math linked below on DeltaProof."
+      "hook_headline": "60 WINS. WHERE DID $97 GO?",
+      "scene_ids": [
+        "s1-hook",
+        "s3-asymmetry"
+      ],
+      "cta_line": "More visual math on @DeltaProof",
+      "title": "Why a 50% Win and a 50% Loss Leave You Down 25%",
+      "description": "Start with $100. Win half, then lose half. Watch how the base changes.\n\nFull experiment on @DeltaProof. #Shorts #Probability"
     },
     {
       "id": "short-02",
-      "hook_headline": "WHY DOUBLE BETTING TURNS GROWTH NEGATIVE",
-      "scene_ids": ["s4-kelly-formula", "s5-overbetting-cliff", "s6-half-kelly"],
-      "cta_line": "Watch the full breakdown on @DeltaProof."
+      "hook_headline": "THE COST OF DOUBLING YOUR BET",
+      "scene_ids": [
+        "s4-kelly-formula",
+        "s5-overbetting-cliff"
+      ],
+      "cta_line": "More visual math on @DeltaProof",
+      "title": "Same Coin, Same 100 Flips. $749 or $78?",
+      "description": "Compare 20% and 40% stakes with exactly 60 wins in 100 even-money flips.\n\nFull experiment on @DeltaProof. #Shorts #Probability"
     }
   ]
 }

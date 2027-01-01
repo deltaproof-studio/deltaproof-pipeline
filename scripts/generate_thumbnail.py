@@ -36,7 +36,7 @@ def load_font(size: int, bold: bool = True):
 def derive_hook(sb: dict) -> str:
     slug = sb.get("episode_slug", "")
     if "kelly" in slug:
-        return "97% LOST"
+        return "60 WINS?"
     metric = sb.get("scenes", [{}])[0].get("on_screen_metric", "")
     if metric and len(metric) <= 14:
         return metric.upper()
@@ -75,8 +75,8 @@ def draw_curves(draw: ImageDraw.ImageDraw, x0: int, y0: int, cw: int, ch: int):
     draw.ellipse([rx - 16, ry - 16, rx + 16, ry + 16], fill=WHITE, outline=RED, width=6)
 
     label_font = load_font(34, bold=True)
-    draw.text((ex - 140, ey - 62), "+7.49×", fill=EMERALD, font=label_font)
-    draw.text((rx - 135, ry - 62), "−97%", fill=RED_SOFT, font=label_font)
+    draw.text((ex - 140, ey - 62), "$749", fill=EMERALD, font=label_font)
+    draw.text((rx - 135, ry - 62), "$3.34", fill=RED_SOFT, font=label_font)
 
 
 def draw_badge(draw: ImageDraw.ImageDraw, x: int, y: int, text: str):
@@ -100,7 +100,7 @@ def make_landscape(sb: dict, out_path: Path):
 
     hook = derive_hook(sb)
     hook_font = load_font(122, bold=True)
-    lines = hook.split(" ", 1) if len(hook) > 8 and " " in hook else [hook]
+    lines = hook.split(" ", 1) if len(hook) >= 8 and " " in hook else [hook]
     yy = 195
     for idx, ln in enumerate(lines):
         color = RED_SOFT if idx == 0 else WHITE
@@ -108,9 +108,9 @@ def make_landscape(sb: dict, out_path: Path):
         yy += 130
 
     sub_font = load_font(36, bold=True)
-    draw.text((68, yy + 28), "ON A 60% WINNING COIN", fill=SKY, font=sub_font)
+    draw.text((68, yy + 28), "$100 TO $3.34", fill=SKY, font=sub_font)
     meta_font = load_font(24, bold=False)
-    draw.text((68, yy + 84), "The Math Paradox Most People Miss", fill=SLATE, font=meta_font)
+    draw.text((68, yy + 84), "100 FLIPS    /    50% AT RISK", fill=SLATE, font=meta_font)
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
     img.save(out_path, format="PNG")
@@ -126,7 +126,7 @@ def make_vertical(sb: dict, out_path: Path):
 
     hook = derive_hook(sb)
     hook_font = load_font(154, bold=True)
-    lines = hook.split(" ", 1) if len(hook) > 8 and " " in hook else [hook]
+    lines = hook.split(" ", 1) if len(hook) >= 8 and " " in hook else [hook]
     yy = 310
     for idx, ln in enumerate(lines):
         color = RED_SOFT if idx == 0 else WHITE

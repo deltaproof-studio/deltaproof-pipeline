@@ -11,7 +11,7 @@
   "candidates": [
     {
       "episode_slug": "002-kelly-criterion-why-all-in-breaks",
-      "title": "Why Betting Everything on a Winning Coin Flip Still Bankrupts You (The Kelly Criterion)",
+      "title": "How 60 Wins in 100 Coin Flips Can Turn $100 Into $3",
       "angle": "Expected value vs. geometric compounding (non-ergodicity): on a 60% biased even-money coin flip, betting 100% maximizes arithmetic mean while guaranteeing ruin, whereas f* = 2p - 1 = 20% maximizes long-run exponential growth.",
       "pillar": "Math & Probability Paradoxes",
       "hook_short": "A 60% WINNING COIN STILL BANKRUPTS YOU",
@@ -30,7 +30,7 @@
           "url": "https://www.nature.com/articles/s41567-019-0732-0"
         }
       ],
-      "status": "published"
+      "status": "rendered"
     },
     {
       "episode_slug": "003-braess-paradox-more-roads-worse-traffic",

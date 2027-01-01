@@ -73,7 +73,7 @@ export const DeltaProofShort: React.FC<ShortProps> = ({
       <div
         style={{
           position: 'absolute',
-          top: 90,
+          top: 126,
           left: 56,
           right: 56,
           display: 'flex',
@@ -103,13 +103,13 @@ export const DeltaProofShort: React.FC<ShortProps> = ({
       </div>
 
       {/* Word-by-word kinetic karaoke captions in Shorts safe zone */}
-      <KineticCaptions words={words} accentColor={accent} bottomOffset={150} windowSize={5} fontSize={44} />
+      <KineticCaptions words={words} accentColor={accent} bottomOffset={328} windowSize={5} fontSize={44} />
 
       {/* Bottom CTA + Progress */}
       <div
         style={{
           position: 'absolute',
-          bottom: 58,
+          bottom: 266,
           left: 56,
           right: 56,
           display: 'flex',

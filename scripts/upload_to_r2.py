@@ -1,5 +1,7 @@
 """Uploads rendered DeltaProof MP4s, thumbnails, captions, and scheduler manifest.json to Cloudflare R2."""
 import argparse
+import hashlib
+import budget
 import json
 import mimetypes
 import os
@@ -34,15 +36,18 @@ def main():
 
     uploaded = []
     thumbnail_entry = None
-    files_to_push = list((ep_dir / "renders").glob("*.mp4"))
+    files_to_push = [ep_dir/"renders"/name for name in ["master-16x9.mp4"]+[i["id"]+".mp4" for i in sb["shorts"]]]
     for name in ("thumbnail.png", "thumbnail-short.png"):
         p = ep_dir / "renders" / name
         if p.exists():
             files_to_push.append(p)
-    srt = ep_dir / "audio" / "captions.srt"
+    srt = ep_dir / "tmp" / "captions.srt"
     if srt.exists():
         files_to_push.append(srt)
 
+    if not srt.exists() or not (ep_dir/"renders"/"thumbnail.png").exists():
+        raise ValueError("Missing captions or thumbnail")
+    budget.capacity(s3,bucket,sum(f.stat().st_size for f in files_to_push)+100000)
     for fp in files_to_push:
         if fp.name.startswith("raw-"):
             continue
@@ -51,12 +56,16 @@ def main():
         s3.upload_file(str(fp), bucket, key, ExtraArgs={"ContentType": ctype})
         url = f"{public_base}/{key}" if public_base else f"r2://{bucket}/{key}"
         entry = {"file": fp.name, "key": key, "url": url}
+        with fp.open("rb") as f:
+            entry["sha256"] = hashlib.file_digest(f,"sha256").hexdigest()
         uploaded.append(entry)
         if fp.name == "thumbnail.png":
             thumbnail_entry = entry
         print(f"Uploaded -> {url}")
 
     manifest = {
+        "revision": os.getenv("GITHUB_SHA"),
+        "shorts": sb["shorts"],
         "channel": "DeltaProof",
         "episode_slug": slug,
         "metadata": sb["metadata"],

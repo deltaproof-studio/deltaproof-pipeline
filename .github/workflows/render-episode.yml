@@ -12,11 +12,25 @@ on:
         type: boolean
         default: true
 
+      allow_free_tts:
+        description: "Permit one new batched narration on cache miss (free project only)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+concurrency:
+  group: deltaproof-production
+  cancel-in-progress: false
+
 jobs:
   render:
+    if: github.event.repository.private == false && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
+      SLUG: ${{ inputs.episode_slug }}
+      ALLOW_FREE_TTS: ${{ inputs.allow_free_tts }}
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       GEMINI_API_VERSION: "v1beta"
       GEMINI_TTS_MODEL: ${{ vars.GEMINI_TTS_MODEL || 'gemini-3.8-flash-tts' }}
@@ -33,6 +47,8 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Validate slug
+        run: '[[ "$SLUG" =~ ^[0-9]{3,}-[a-z0-9-]+$ ]]'
       - name: Set up Node.js 20
         uses: actions/setup-node@v4
         with:
@@ -76,14 +92,16 @@ jobs:
           echo "TTS cache hash: $KEY"
 
       - name: Restore Cached TTS Audio
+        if: steps.hash.outputs.key == '49d44cac929e15f5' && inputs.episode_slug == '002-kelly-criterion-why-all-in-breaks'
         id: tts_cache
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: episodes/${{ inputs.episode_slug }}/audio/
           key: tts-${{ inputs.episode_slug }}-${{ steps.hash.outputs.key }}
 
-      - name: Generate Gemini TTS (Skipped on Cache Hit)
-        if: ${{ env.GEMINI_API_KEY != '' && steps.tts_cache.outputs.cache-hit != 'true' }}
+      - name: Resolve durable narration or reserve one free call
+        env:
+          LEGACY_CACHE: ${{ steps.tts_cache.outputs.cache-hit }}
         run: |
           python3 scripts/generate_tts.py --storyboard "episodes/${{ inputs.episode_slug }}/storyboard.json"
 

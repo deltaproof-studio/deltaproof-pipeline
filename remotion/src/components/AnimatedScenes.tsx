@@ -118,7 +118,7 @@ export const HeroMetricScene: React.FC<{ scene: SceneSpec; durationInFrames: num
           justifyContent: 'space-between',
           width: '100%',
           height: '100%',
-          padding: compact ? '180px 56px 210px' : '108px 82px 136px',
+          padding: compact ? '330px 56px 510px' : '108px 82px 136px',
           gap: compact ? 36 : 54,
           boxSizing: 'border-box',
         }}
@@ -278,7 +278,7 @@ export const MonteCarloPathsScene: React.FC<{ scene: SceneSpec; durationInFrames
           justifyContent: 'space-between',
           width: '100%',
           height: '100%',
-          padding: compact ? '170px 56px 210px' : '106px 76px 136px',
+          padding: compact ? '330px 56px 510px' : '106px 76px 136px',
           gap: compact ? 28 : 48,
           boxSizing: 'border-box',
         }}
@@ -382,7 +382,7 @@ export const StepMathScene: React.FC<{ scene: SceneSpec; durationInFrames: numbe
           justifyContent: 'center',
           width: '100%',
           height: '100%',
-          padding: compact ? '180px 64px 210px' : '106px 120px 140px',
+          padding: compact ? '330px 64px 510px' : '106px 120px 140px',
           boxSizing: 'border-box',
         }}
       >
@@ -520,7 +520,7 @@ export const AnimatedCurveScene: React.FC<{ scene: SceneSpec; durationInFrames: 
           justifyContent: 'space-between',
           width: '100%',
           height: '100%',
-          padding: compact ? '160px 56px 210px' : '106px 76px 136px',
+          padding: compact ? '330px 56px 510px' : '106px 76px 136px',
           gap: compact ? 28 : 48,
           boxSizing: 'border-box',
         }}
@@ -656,7 +656,7 @@ export const ComparisonChartScene: React.FC<{ scene: SceneSpec; durationInFrames
           justifyContent: 'space-between',
           width: '100%',
           height: '100%',
-          padding: compact ? '170px 56px 210px' : '106px 76px 136px',
+          padding: compact ? '330px 56px 510px' : '106px 76px 136px',
           gap: compact ? 28 : 48,
           boxSizing: 'border-box',
         }}
@@ -789,7 +789,7 @@ export const VarianceFanScene: React.FC<{ scene: SceneSpec; durationInFrames: nu
           justifyContent: 'space-between',
           width: '100%',
           height: '100%',
-          padding: compact ? '170px 56px 210px' : '106px 76px 136px',
+          padding: compact ? '330px 56px 510px' : '106px 76px 136px',
           gap: compact ? 28 : 52,
           boxSizing: 'border-box',
         }}

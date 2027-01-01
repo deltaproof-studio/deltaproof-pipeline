@@ -37,26 +37,27 @@ def main():
     failures = []
     for idx, scene in enumerate(scenes):
         dur = int(scene.get("durationInFrames", 180))
-        mid_frame = cursor + dur // 2
-        ts = mid_frame / FPS
-        jpg = qc_dir / f"scene-{idx+1:02d}-{scene['id']}.jpg"
+        for percent in (25,50,75):
+            mid_frame = cursor + dur * percent // 100
+            ts = mid_frame / FPS
+            jpg = qc_dir / f"scene-{idx+1:02d}-{scene['id']}-{percent}.jpg"
 
-        cmd = [
-            "ffmpeg", "-y", "-ss", f"{ts:.3f}", "-i", str(video_path),
-            "-frames:v", "1", "-q:v", "3", str(jpg),
-        ]
-        subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            cmd = [
+                "ffmpeg", "-y", "-ss", f"{ts:.3f}", "-i", str(video_path),
+                "-frames:v", "1", "-q:v", "3", str(jpg),
+            ]
+            subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
-        img = Image.open(jpg).convert("RGB")
-        w, h = img.size
-        # Inspect center 70% of the canvas where visuals/charts live
-        crop = img.crop((int(w * 0.15), int(h * 0.15), int(w * 0.85), int(h * 0.85)))
-        stat = ImageStat.Stat(crop)
-        avg_std = sum(stat.stddev) / 3.0
-        status = "PASS" if avg_std >= args.min_stddev else "FAIL"
-        print(f"[FRAME QC {status}] Scene {idx+1:02d} ({scene['id']}) @ {ts:.2f}s stddev={avg_std:.2f} -> {jpg.name}")
-        if status == "FAIL":
-            failures.append((idx + 1, scene["id"], avg_std))
+            img = Image.open(jpg).convert("RGB")
+            w, h = img.size
+            # Inspect center 70% of the canvas where visuals/charts live
+            crop = img.crop((int(w * 0.15), int(h * 0.15), int(w * 0.85), int(h * 0.85)))
+            stat = ImageStat.Stat(crop)
+            avg_std = sum(stat.stddev) / 3.0
+            status = "PASS" if avg_std >= args.min_stddev else "FAIL"
+            print(f"[FRAME QC {status}] Scene {idx+1:02d} ({scene['id']}) @ {ts:.2f}s stddev={avg_std:.2f} -> {jpg.name}")
+            if status == "FAIL":
+                failures.append((idx + 1, scene["id"], avg_std))
         cursor += dur
 
     if failures:

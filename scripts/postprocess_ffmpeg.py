@@ -145,6 +145,8 @@ def main():
             process_long(mp4, final_path, sfx_path, thumb_long, tmp_dir)
         meta = probe(final_path)
         dur = float(meta["format"]["duration"])
+        if not has_audio_stream(meta) or ("short" in final_path.name and not 30 <= dur <= 56):
+            raise RuntimeError("Missing audio or invalid Short duration")
         print(f"[QC PASS] {final_path.name}: {dur:.2f}s, streams={len(meta['streams'])}")
 
 

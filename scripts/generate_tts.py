@@ -11,6 +11,7 @@ Includes:
 - Skip-if-exists caching (use --force to regenerate audio/narration.wav).
 """
 import argparse
+import budget
 import json
 import os
 import re
@@ -81,10 +82,6 @@ def main():
     out_wav = episode_dir / "audio" / "narration.wav"
     out_wav.parent.mkdir(parents=True, exist_ok=True)
 
-    if out_wav.exists() and out_wav.stat().st_size > 4096 and not args.force:
-        print(f"Skipping TTS (cached audio exists): {out_wav} ({out_wav.stat().st_size} bytes)")
-        return
-
     api_key = os.getenv("GEMINI_API_KEY")
     if not api_key:
         raise RuntimeError("GEMINI_API_KEY is not set in environment or .env")
@@ -116,11 +113,19 @@ def main():
             )
         )
 
+    if model != DEFAULT_MODEL or not parts or sum(len(p.text) for p in parts) > 9600:
+        raise ValueError("Unapproved model or script size")
+    digest = budget.fingerprint(parts, model, voice, api_version)
+    if not args.force and budget.restore(out_wav, digest, sb["episode_slug"]):
+        return
+    if sb["episode_slug"].startswith("002-"):
+        raise RuntimeError("Launch is cache only")
     client = genai.Client(
         api_key=api_key,
-        http_options=types.HttpOptions(api_version=api_version),
+        http_options=types.HttpOptions(api_version=api_version, retry_options=types.HttpRetryOptions(attempts=1)),
     )
 
+    store, bucket = budget.reserve(digest)
     resp = client.models.generate_content(
         model=model,
         contents=[types.Content(role="user", parts=parts)],
@@ -135,7 +140,10 @@ def main():
     )
 
     inline_data = resp.candidates[0].content.parts[0].inline_data
-    write_audio(out_wav, inline_data.data, mime_type=getattr(inline_data, "mime_type", "") or "")
+    tmp = out_wav.with_suffix(".partial")
+    write_audio(tmp, inline_data.data, mime_type=getattr(inline_data, "mime_type", "") or "")
+    store.upload_file(str(tmp), bucket, f"deltaproof/narration/{digest}.wav")
+    budget.install(tmp, out_wav, digest)
     print(f"Generated batched TTS audio ({model}, {api_version}): {out_wav}")
 
 

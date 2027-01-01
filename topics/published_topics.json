@@ -13,17 +13,15 @@
       "title": "Why Airlines Are Actually Banks (The Math Behind Frequent Flyer Miles)",
       "angle": "Co-branded credit card mileage sales, deferred liability accounting, breakage margins, and dynamic award chart devaluation make airline loyalty programs operate like private central banks.",
       "pillar": "Money & Economic Mechanics",
-      "status": "seeded",
-      "published_at": "2027-01-01"
+      "status": "seeded"
     },
     {
       "episode_slug": "002-kelly-criterion-why-all-in-breaks",
-      "title": "Why Betting Everything on a Winning Coin Flip Still Bankrupts You (The Kelly Criterion)",
+      "title": "How 60 Wins in 100 Coin Flips Can Turn $100 Into $3",
       "angle": "Expected value vs. geometric compounding (non-ergodicity): on a 60% biased even-money coin flip, betting 100% maximizes arithmetic mean while guaranteeing ruin, whereas f* = 2p - 1 = 20% maximizes long-run exponential growth.",
       "pillar": "Math & Probability Paradoxes",
-      "status": "published",
-      "published_at": "2027-01-01",
-      "workflow_run_id": 53164663981
+      "status": "rendered",
+      "workflow_run_id": 53180748070
     }
   ]
 }

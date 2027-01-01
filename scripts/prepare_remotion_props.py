@@ -93,14 +93,14 @@ def build_short_audio_and_words(
     max_sec: float = 55.0,
 ) -> tuple[str, list[dict], list[dict], float]:
     """Slice real narration audio + shift word timestamps for one Short."""
-    # Keep Shorts punchy (<=55s) by dropping trailing scenes if the full cut runs long
+    # Reject cuts that would lose the payoff.
     chosen: list[dict] = []
     total = 0.0
     for sc in short_scenes:
         s0, s1 = windows[sc["id"]]
         d = max(1.0, s1 - s0)
         if chosen and total + d > max_sec:
-            break
+            raise ValueError('Short too long. Choose complete shorter scenes.')
         chosen.append(sc)
         total += d
 
@@ -138,8 +138,50 @@ def build_short_audio_and_words(
         offset += (s1 - s0)
 
     # Proportional frame durations summing to actual sliced Short audio
-    timed_scenes = allocate_frames(chosen, actual_dur)
+    timed_scenes = timed(chosen, windows)
     return short_wav_name, shifted_words, timed_scenes, actual_dur
+
+
+def timed(scenes, windows):
+    return [dict(sc, durationInFrames=round(b*FPS)-round(a*FPS))
+            for sc in scenes for a,b in [windows[sc["id"]]]]
+
+
+def boundaries(scenes, words, duration):
+    from difflib import SequenceMatcher
+    import re
+    norm = lambda t: re.sub(r"[^a-z0-9]", "", t.lower())
+    script, starts = [], []
+    for sc in scenes:
+        starts.append(len(script))
+        script.extend(map(norm,sc["narration"].split()))
+    actual = [norm(w["word"]) for w in words]
+    align = SequenceMatcher(None,script,actual,autojunk=False)
+    mapping = {i+k:j+k for i,j,n in align.get_matching_blocks() for k in range(n)}
+    edges = [0]
+    for pos in starts[1:]:
+        j = next((mapping[pos+k]-k for k in range(5) if pos+k in mapping),None)
+        if not j or j < 1:
+            raise ValueError("Uncertain scene boundary")
+        edges.append((words[j-1]["end"]+words[j]["start"])/2)
+    edges.append(duration)
+    if any(b-a < 2 for a,b in zip(edges,edges[1:])):
+        raise ValueError("Invalid scene lengths")
+    return edges
+
+
+def write_srt(path, words):
+    def stamp(t):
+        ms = round((t+(INTRO_FRAMES+1)/FPS)*1000)
+        return f"{ms//3600000:02d}:{ms//60000%60:02d}:{ms//1000%60:02d},{ms%1000:03d}"
+    path.parent.mkdir(exist_ok=True)
+    with path.open("w", encoding="utf8") as f:
+        for i in range(0,len(words),7):
+            group = words[i:i+7]
+            print(i//7+1,file=f)
+            print(stamp(group[0]["start"]), "-->", stamp(group[-1]["end"]),file=f)
+            print(" ".join(w["word"] for w in group),file=f)
+            print(file=f)
 
 
 def main():
@@ -168,8 +210,27 @@ def main():
         shutil.copy2(wav_path, public_dir / "narration.wav")
         audio_file = "narration.wav"
 
-    windows = compute_scene_time_windows(sb["scenes"], total_sec)
-    long_scenes = allocate_frames(sb["scenes"], total_sec)
+    if not words or not audio_file:
+        raise ValueError("Missing narration or alignment")
+    scenes = sb["scenes"]
+    if sb["episode_slug"] == "002-kelly-criterion-why-all-in-breaks":
+        if abs(total_sec - 152.61) > .25:
+            raise ValueError("Launch audio changed. Review cut points.")
+        # Remove unsupported generalization about practitioners between two pauses.
+        slice_audio_clip(wav_path, public_dir/audio_file, [(0,123.96),(134.60,total_sec)])
+        words = [dict(w, start=w["start"]-shift, end=w["end"]-shift)
+                 for w in words if w["start"] < 123.96 or w["start"] >= 134.6
+                 for shift in [10.64 if w["start"] >= 134.6 else 0]]
+        total_sec -= 10.64
+        edges = [0,19.25,47.64,69.88,99.8,123.96,total_sec]
+    else:
+        edges = boundaries(scenes, words, total_sec)
+    windows = {sc["id"]:(a,b) for sc,a,b in zip(scenes,edges,edges[1:])}
+    long_scenes = timed(scenes,windows)
+    write_srt(ep_dir/"tmp"/"captions.srt", words)
+    if sb["episode_slug"].startswith("002-"):
+        windows["s4-kelly-formula"] = (85.57,99.8)
+
     render_tmp = ep_dir / "tmp"
     render_tmp.mkdir(parents=True, exist_ok=True)
 
