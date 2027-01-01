@@ -1,32 +1,138 @@
-# DeltaProof — Automated $0 Code-to-Video Pipeline
+<p align="center">
+  <img src="brand/deltaproof-banner-2560x1440.png" alt="DeltaProof Banner" width="100%" />
+</p>
 
-## Production
+<h1 align="center">DeltaProof — $0 Automated Code-to-Video Pipeline</h1>
 
-The producer researches and writes each episode. See [.agents/skills/deltaproof-producer/SKILL.md](.agents/skills/deltaproof-producer/SKILL.md) and the [release guide](scheduler/SCHEDULER_GUIDE.md). The render workflow alone does not commission new stories. Recurring production and release checks run separately on the publishing computer.
+<p align="center">
+  <strong>Hidden math, incentives &amp; systems — visualized in code, narrated naturally, QC-gated, and rendered for $0.</strong>
+</p>
 
-Use a public standard runner, an unbilled Gemini project and Standard R2 storage. The default workflow is cache only. A new narration requires explicit enablement and a conditional reservation, limited to one attempt per Pacific day for DeltaProof. The other channels may still consume project quota. This does not detect account billing changes. Storage writes stop near 7 billion bytes in the configured bucket. Other buckets and request totals are outside this check.
+<p align="center">
+  <a href="https://github.com/deltaproof-studio/deltaproof-pipeline/actions/workflows/render-episode.yml"><img src="https://img.shields.io/badge/Render-GitHub%20Actions-2088FF?logo=githubactions&logoColor=white" alt="GitHub Actions" /></a>
+  <img src="https://img.shields.io/badge/Audio-Gemini%203.8%20TTS%20%2B%20Whisper-34D399" alt="Gemini 3.8 TTS" />
+  <img src="https://img.shields.io/badge/Visuals-Remotion%20%2B%20Canvas%20%2B%20Manim-3B82F6" alt="Visuals" />
+  <img src="https://img.shields.io/badge/Loudness--14%20LUFS-0F172A" alt="-14 LUFS" />
+  <img src="https://img.shields.io/badge/Infra%20Cost-%240%2Fmo-10B981" alt="$0/mo" />
+</p>
 
+<p align="center">
+  <a href="https://www.youtube.com/@DeltaProof">YouTube (@DeltaProof)</a> •
+  <a href="START_HERE_ANTIGRAVITY.md">Setup Guide</a> •
+  <a href="scheduler/SCHEDULER_GUIDE.md">Scheduler Guide</a> •
+  <a href="episodes/003-phantom-traffic/cover.png">Launch Episode Preview</a>
+</p>
 
-Automated, narration-first YouTube production pipeline for **DeltaProof (`@DeltaProof`)** built on **Remotion**, **Manim CE**, **Gemini API TTS**, **faster-whisper**, **FFmpeg**, **Public GitHub Actions**, and **Cloudflare R2**.
+---
 
-## Quick Start
-1. Unzip this folder and open it in **Antigravity**.
-2. Prompt Antigravity:
-   > `Follow START_HERE_ANTIGRAVITY.md and set up DeltaProof end-to-end.`
-3. Once setup finishes, let DeltaProof autonomously research, score, pick, and produce its next episode with one prompt:
-   > `Generate next video for DeltaProof`
-   Or override with a specific topic anytime:
-   > `Generate a video for DeltaProof: Why 1% Better Every Day Breaks in Real Life`
+## Why I Built This
+
+Most "AI video pipelines" stitch stock footage onto robotic voiceovers and still cost $30–$100/month.
+
+**DeltaProof** takes the opposite approach: every explainer is **researched with cited sources, simulated and animated directly from code, rendered on free public GitHub Actions runners, verified by automated Audio + Visual QC gates, and scheduled through an isolated YouTube Data API v3 scheduler — for $0/month.**
+
+<p align="center">
+  <img src="episodes/003-phantom-traffic/cover.png" alt="Episode 003 — Who Stopped Traffic?" width="82%" />
+</p>
+
+---
+
+## Architecture
+
+```mermaid
+flowchart LR
+  A["Step 0: Topic Discovery<br/>(4 rotating pillars + backlog)"] --> B["Storyboard & Preflight<br/>(Schema + Brand Token Guardrail)"]
+  B --> C["Gemini 3.8 TTS (v1beta)<br/>(SHA-256 cached, 1 call/episode)"]
+  C --> D["faster-whisper Alignment<br/>+ Audio Auto-Fix & QC Gate"]
+  D --> E["Code Renderer<br/>(22-Car Sim / Declarative SVG / Manim)"]
+  E --> F["Procedural SFX (-30 dB)<br/>+ FFmpeg -14 LUFS + Frame-0 Cover"]
+  F --> G["Blank-Frame QC Gate<br/>(3 midpoint checks per scene)"]
+  G --> H["Cloudflare R2 + manifest.json<br/>→ Isolated YouTube Scheduler"]
+```
+
+---
+
+## Key Features & Safety Guardrails
+
+- **Narration-First, Quota-Safe TTS:** Uses `gemini-3.8-flash-tts` on `v1beta` with structured `speech_metadata` (tone/pacing separated from verbatim transcript), a pre-TTS stage-direction sanitizer, and durable SHA-256 caching so visual/thumbnail rerenders spend **0 TTS calls**.
+- **Automated Audio Auto-Fix & Hard QC Gate (`scripts/audit_and_fix_audio.py`):**
+  - Detects and silences leaked stage-direction phrases using Whisper word timestamps with 20 ms fade ramps (`0` extra TTS calls).
+  - Aborts before rendering if audio is empty, outside `110–220 WPM`, quieter than `-45 dB`, or below `85%` script word coverage.
+- **Single Brand Source of Truth (`brand/deltaproof-brand-tokens.json` + `scripts/preflight.py`):**
+  - Fails preflight automatically if official brand assets (`deltaproof-logo-800x800.png`, `deltaproof-logo.svg`, `deltaproof-brand-tokens.json`) are missing or if a custom renderer drifts from the studio palette / fakes the logo with plain text.
+- **Blank-Frame Visual QC Gate (`scripts/qc_frames.py`):**
+  - Extracts 3 samples per scene via `ffmpeg` and fails the workflow if any center canvas renders blank or uniform before uploading to R2.
+- **Pure Declarative Visuals + Real Simulations:**
+  - `episodes/003-phantom-traffic/` *(Launch Episode #1)*: Original 22-car Intelligent Driver Model phantom traffic simulation rendered at 30 fps with live speed graphs, space-time heatmap, side-by-side counterfactuals, custom covers, and 2 narrated Shorts.
+  - `remotion/`: Pure declarative React `<svg>` animated scenes (Kelly curve, 25 deterministic Monte Carlo paths, step-by-step math gauges, variance fans, kinetic karaoke captions).
+- **100% Copyright-Free Procedural Audio (`scripts/generate_sfx.py`):** Synthesizes a dark D-minor ambient drone, subtle transition whooshes, and counter ticks in pure Python (`numpy` + `wave`) — zero copyrighted music.
+- **Isolated YouTube-Only Scheduler (`scheduler/`):**
+  - Separate SQLite queue, dry-run preview separated from live upload, official YouTube Data API v3 (`thumbnails.set`, `captions.insert`, `publishAt` scheduled for **Tue/Fri 2:00 PM EST**).
+  - Never stores OAuth tokens, DBs, or API keys in Git.
+
+---
+
+## $0 Stack Breakdown
+
+| Layer | Tool | Cost |
+| :--- | :--- | :--- |
+| Cloud Rendering | Public GitHub Actions Runner (4 vCPU, 16 GB RAM) | **$0** |
+| Voice Narration | Gemini API Free Tier (`gemini-3.8-flash-tts`, `v1beta`) | **$0** |
+| Word Alignment & QC | `faster-whisper` (CPU `int8`) + `ffmpeg` | **$0** |
+| Procedural Music/SFX | Python (`numpy` + `wave`) | **$0** |
+| Visual Engines | Custom `@napi-rs/canvas` sims, Remotion 4, Manim CE | **$0** |
+| Asset Handoff | Cloudflare R2 (Free Tier) | **$0** |
+| Publishing | Isolated YouTube Data API v3 Scheduler | **$0** |
+
+---
 
 ## Repository Layout
-- `.agents/skills/deltaproof-bootstrap/SKILL.md` — Automated environment & browser setup skill.
-- `.agents/skills/deltaproof-producer/SKILL.md` — Autonomous Step 0 topic discovery + end-to-end script → TTS → word alignment → Remotion/Manim → FFmpeg → Cloudflare R2 skill.
-- `topics/published_topics.json` — Topic memory preventing duplicate topics/angles and tracking pillar rotation.
-- `topics/backlog.json` — Scored candidate topic backlog (`title`, `angle`, `pillar`, `hook_short`, `rpm_score`, `visual_score`, `sources`, `status`).
-- `brand/` — Verified DeltaProof 800×800 logo, 2560×1440 banner, 150×150 watermark, SVG master, and `deltaproof-brand-tokens.json`.
-- `schemas/storyboard.schema.json` — Strict JSON contract shared by 16:9 long-form and 9:16 Shorts compositions.
-- `episodes/001-why-airlines-are-banks/storyboard.json` — Starter example only. The Kelly experiment is the first production episode.
-- `remotion/` — Pre-configured Remotion 4.x project (`concurrency=1` + 2 GB cache cap for 8 GB RAM safety).
-- `manim_scenes/` — Pre-styled DeltaProof Manim CE base scene.
-- `scripts/` — Preflight check, Gemini TTS wrapper, `faster-whisper` word aligner, FFmpeg `-14 LUFS` post-processor, and Cloudflare R2 uploader.
-- `.github/workflows/render-episode.yml` — $0 cloud renderer on public GitHub Actions (4 vCPU, 16 GB RAM).
+
+```text
+.
+├── .agents/skills/
+│   ├── deltaproof-bootstrap/   # Automated local + cloud setup skill
+│   └── deltaproof-producer/    # Step 0 topic discovery → R2 production loop
+├── .github/workflows/
+│   └── render-episode.yml      # $0 cloud renderer with Audio & Frame QC gates
+├── brand/                      # Official logo, SVG master, banner, tokens JSON
+├── episodes/
+│   ├── 001-why-airlines-are-banks/          # Starter template
+│   ├── 002-kelly-criterion-why-all-in-breaks/ # Unpublished pilot (engine dev)
+│   └── 003-phantom-traffic/                 # Launch Episode #1 (22-car sim)
+├── manim_scenes/               # Pre-styled Manim CE base scene
+├── remotion/                   # Declarative SVG animated scenes + captions
+├── scheduler/                  # Isolated YouTube Data API v3 scheduler
+├── schemas/                    # Strict storyboard JSON schema
+├── scripts/                    # Preflight, TTS, Whisper, Audio QC, SFX, Cover, Frame QC, R2
+└── topics/                     # Topic memory (published_topics.json) & scored backlog
+```
+
+---
+
+## Quick Start
+
+1. **Clone the repository:**
+   ```bash
+   git clone https://github.com/deltaproof-studio/deltaproof-pipeline.git
+   cd deltaproof-pipeline
+   ```
+2. **Follow the automated setup runbook:** [START_HERE_ANTIGRAVITY.md](START_HERE_ANTIGRAVITY.md)
+3. **Render an episode on GitHub Actions (cache-only by default — 0 TTS calls):**
+   ```bash
+   gh workflow run render-episode.yml \
+     -f episode_slug=003-phantom-traffic \
+     -f upload_r2=false \
+     -f allow_free_tts=false
+   ```
+4. **Configure the optional YouTube-only scheduler:** [scheduler/SCHEDULER_GUIDE.md](scheduler/SCHEDULER_GUIDE.md)
+
+---
+
+## Cost & Quota Guardrails
+
+The default workflow runs **cache-only** (`allow_free_tts=false`). Generating new narration requires explicit opt-in and checks durable storage first so visual tweaks never burn TTS quota. Storage, credentials, local SQLite databases, and OAuth tokens are strictly excluded from Git via `.gitignore`.
+
+## Contributing & Feedback
+
+Issues, simulation ideas, and PRs improving rendering speed, Manim scenes, or QC checks are welcome! If this architecture helps you build your own code-to-video pipeline, consider giving the repo a ⭐.
