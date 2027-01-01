@@ -161,6 +161,15 @@ jobs:
       - name: Blank-Frame QC Gate (Three Samples Per Scene)
         run: python3 scripts/qc_frames.py --episode "episodes/${{ inputs.episode_slug }}"
 
+      - name: Cut 15s Promo Clip (for optional repo sharing)
+        run: |
+          EP="episodes/${{ inputs.episode_slug }}/renders"
+          SRC="$EP/short-01.mp4"
+          [ -f "$SRC" ] || SRC="$EP/master-16x9.mp4"
+          if [ -f "$SRC" ]; then
+            ffmpeg -y -ss 0 -t 15 -i "$SRC" -c:v libx264 -preset fast -crf 22 -c:a aac -b:a 128k -movflags +faststart "$EP/promo-15s.mp4"
+          fi
+
       - name: Upload Finished Videos, Thumbnails & Manifest to Cloudflare R2
         if: ${{ inputs.upload_r2 }}
         env:
