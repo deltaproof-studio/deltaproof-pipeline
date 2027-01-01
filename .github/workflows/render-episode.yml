@@ -161,9 +161,6 @@ jobs:
       - name: Blank-Frame QC Gate (Three Samples Per Scene)
         run: python3 scripts/qc_frames.py --episode "episodes/${{ inputs.episode_slug }}"
 
-      - name: Generate 15s GitHub Growth Promo Clip & Social Drafts
-        run: python3 scripts/generate_promo_kit.py --episode "episodes/${{ inputs.episode_slug }}"
-
       - name: Upload Finished Videos, Thumbnails & Manifest to Cloudflare R2
         if: ${{ inputs.upload_r2 }}
         env:
