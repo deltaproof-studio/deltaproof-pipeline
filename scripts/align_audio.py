@@ -85,9 +85,11 @@ def main():
 
     words = merge_punctuation_words(raw_words)
     timing = {"duration_sec": round(info.duration, 3), "word_count": len(words), "words": words}
-    (ep_dir / "audio" / "timing.json").write_text(json.dumps(timing, indent=2), encoding="utf-8")
+    timing_json = json.dumps(timing, indent=2)
+    (ep_dir / "audio" / "timing.json").write_text(timing_json, encoding="utf-8")
+    (ep_dir / "audio" / "captions.json").write_text(timing_json, encoding="utf-8")
     (ep_dir / "audio" / "captions.srt").write_text("\n".join(srt_lines), encoding="utf-8")
-    print(f"Aligned {len(words)} cleaned words ({timing['duration_sec']}s) -> timing.json & captions.srt")
+    print(f"Aligned {len(words)} cleaned words ({timing['duration_sec']}s) -> timing.json, captions.json & captions.srt")
 
 
 if __name__ == "__main__":

@@ -59,11 +59,38 @@ jobs:
         run: |
           python3 -c "import json, jsonschema; jsonschema.validate(json.load(open('episodes/${{ inputs.episode_slug }}/storyboard.json')), json.load(open('schemas/storyboard.schema.json'))); print('STORYBOARD VALID')"
 
-      - name: Generate Gemini TTS & Word Alignment
-        if: ${{ env.GEMINI_API_KEY != '' }}
+      - name: Compute TTS Script Hash
+        id: hash
+        run: |
+          KEY=$(python3 -c "
+          import hashlib, json, os
+          sb = json.load(open('episodes/${{ inputs.episode_slug }}/storyboard.json', encoding='utf-8'))
+          payload = json.dumps({
+              'narrations': [s['narration'] for s in sb['scenes']],
+              'model': os.environ.get('GEMINI_TTS_MODEL', ''),
+              'voice': os.environ.get('GEMINI_TTS_VOICE', ''),
+          }, sort_keys=True)
+          print(hashlib.sha256(payload.encode('utf-8')).hexdigest()[:16])
+          ")
+          echo "key=$KEY" >> "$GITHUB_OUTPUT"
+          echo "TTS cache hash: $KEY"
+
+      - name: Restore Cached TTS Audio
+        id: tts_cache
+        uses: actions/cache@v4
+        with:
+          path: episodes/${{ inputs.episode_slug }}/audio/
+          key: tts-${{ inputs.episode_slug }}-${{ steps.hash.outputs.key }}
+
+      - name: Generate Gemini TTS (Skipped on Cache Hit)
+        if: ${{ env.GEMINI_API_KEY != '' && steps.tts_cache.outputs.cache-hit != 'true' }}
         run: |
           python3 scripts/generate_tts.py --storyboard "episodes/${{ inputs.episode_slug }}/storyboard.json"
+
+      - name: Align Audio with Whisper & Run Audio Auto-Fix / QC Gate
+        run: |
           python3 scripts/align_audio.py --episode "episodes/${{ inputs.episode_slug }}"
+          python3 scripts/audit_and_fix_audio.py --episode "episodes/${{ inputs.episode_slug }}"
 
       - name: Prepare Dynamic Remotion Props & Stage Audio
         run: |

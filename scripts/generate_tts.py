@@ -4,10 +4,16 @@ Uses Gemini 3.8 Flash TTS (`gemini-3.8-flash-tts`) by default on the required
 `v1beta` API, with `gemini-3.8-flash-lite-tts` available via GEMINI_TTS_MODEL.
 Narration tone/pacing is passed via structured `speech_metadata` on each Part
 rather than inline text directions.
+
+Includes:
+- Pre-TTS sanitizer that strips/normalizes plain-text and bracketed stage
+  directions so they are never spoken aloud.
+- Skip-if-exists caching (use --force to regenerate audio/narration.wav).
 """
 import argparse
 import json
 import os
+import re
 import wave
 from pathlib import Path
 from dotenv import load_dotenv
@@ -20,6 +26,27 @@ DEFAULT_STYLE = (
     "Calm, crisp, authoritative neutral US English documentary narrator. "
     "Measured pace, clear articulation of numbers and formulas, engaging without hype."
 )
+
+# Patterns for bracketed, parenthesized, angle-bracketed, or bare stage directions
+_STAGE_DIR_PATTERNS = [
+    r"<\s*(?:short|medium|long)?\s*pause\s*>",
+    r"<\s*beat\s*>",
+    r"\[\s*(?:short|medium|long)?\s*pause\s*\]",
+    r"\(\s*(?:short|medium|long)?\s*pause\s*\)",
+    r"\[\s*beat\s*\]",
+    r"\(\s*beat\s*\)",
+    r"(?<!\w)(?:short|medium|long)\s+pause[.,;:!?]*(?!\w)",
+]
+
+
+def sanitize_narration(text: str) -> str:
+    """Remove plain-text and bracketed stage directions so TTS never speaks them."""
+    cleaned = text
+    for pat in _STAGE_DIR_PATTERNS:
+        cleaned = re.sub(pat, " ", cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r"\s+([.,;:!?])", r"\1", cleaned)
+    cleaned = re.sub(r"\s+", " ", cleaned).strip()
+    return cleaned
 
 
 def write_audio(path: Path, audio_bytes: bytes, mime_type: str = "", sample_rate: int = 24000):
@@ -44,6 +71,7 @@ def main():
     load_dotenv()
     parser = argparse.ArgumentParser()
     parser.add_argument("--storyboard", required=True, help="Path to episode storyboard.json")
+    parser.add_argument("--force", action="store_true", help="Regenerate narration.wav even if it already exists")
     args = parser.parse_args()
 
     sb_path = Path(args.storyboard)
@@ -52,6 +80,10 @@ def main():
 
     out_wav = episode_dir / "audio" / "narration.wav"
     out_wav.parent.mkdir(parents=True, exist_ok=True)
+
+    if out_wav.exists() and out_wav.stat().st_size > 4096 and not args.force:
+        print(f"Skipping TTS (cached audio exists): {out_wav} ({out_wav.stat().st_size} bytes)")
+        return
 
     api_key = os.getenv("GEMINI_API_KEY")
     if not api_key:
@@ -65,14 +97,17 @@ def main():
     voice = os.getenv("GEMINI_TTS_VOICE", DEFAULT_VOICE)
     default_style = os.getenv("GEMINI_TTS_STYLE", DEFAULT_STYLE).strip()
 
-    # Build structured Parts: keep transcript strictly verbatim and pass
-    # sustained tone/pacing directions in `speech_metadata.style`.
+    # Build structured Parts: keep transcript strictly verbatim with zero inline
+    # stage directions; pass sustained tone/pacing in `speech_metadata.style`.
     parts = []
     scenes = sb["scenes"]
-    for idx, scene in enumerate(scenes):
-        text = scene["narration"].strip()
-        if idx < len(scenes) - 1:
-            text = f"{text} <short pause>"
+    for scene in scenes:
+        raw_text = scene["narration"].strip()
+        text = sanitize_narration(raw_text)
+        if text != raw_text:
+            print(f"[SANITIZED] Scene {scene.get('id', '?')}: stripped stage directions before TTS")
+        if not text:
+            continue
         style = (scene.get("tts_style") or default_style).strip()
         parts.append(
             types.Part(
