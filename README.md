@@ -14,13 +14,14 @@
   <img src="https://img.shields.io/badge/Visuals-Remotion%20%2B%20Canvas%20%2B%20Manim-3B82F6" alt="Visuals" />
   <img src="https://img.shields.io/badge/Loudness--14%20LUFS-0F172A" alt="-14 LUFS" />
   <img src="https://img.shields.io/badge/Infra%20Cost-%240%2Fmo-10B981" alt="$0/mo" />
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-38BDF8" alt="MIT License" /></a>
 </p>
 
 <p align="center">
+  <a href="https://youtu.be/TYUJsRWIQV8">Watch Episode #1</a> •
   <a href="https://www.youtube.com/@DeltaProof">YouTube (@DeltaProof)</a> •
   <a href="START_HERE_ANTIGRAVITY.md">Setup Guide</a> •
-  <a href="scheduler/SCHEDULER_GUIDE.md">Scheduler Guide</a> •
-  <a href="episodes/003-phantom-traffic/cover.png">Launch Episode Preview</a>
+  <a href="scheduler/SCHEDULER_GUIDE.md">Scheduler Guide</a>
 </p>
 
 ---
@@ -171,6 +172,13 @@ See [scheduler/SCHEDULER_GUIDE.md](scheduler/SCHEDULER_GUIDE.md) for the 3-minut
 
 The default workflow runs **cache-only** (`allow_free_tts=false`). Generating new narration requires explicit opt-in and checks durable storage first so visual tweaks never burn TTS quota. Storage, credentials, local SQLite databases, and OAuth tokens are strictly excluded from Git via `.gitignore`.
 
-## Contributing & Feedback
+### Scope & Limitations
+- **Free-tier limits apply:** Gemini API TTS and Cloudflare R2 usage stay `$0` only within each provider's free tier; monitor your quota dashboards if producing high volume.
+- **No generative video/image dependency:** Visuals are rendered strictly from deterministic code (simulations, SVG charts, Manim) — zero paid stock or video generation APIs.
+- **Separation of concerns:** GitHub Actions handles cloud rendering and R2 handoff; YouTube scheduling runs locally via the isolated OAuth scheduler so long-lived Google credentials never live in CI.
+
+## Contributing & License
 
 Issues, simulation ideas, and PRs improving rendering speed, Manim scenes, or QC checks are welcome! If this architecture helps you build your own code-to-video pipeline, consider giving the repo a ⭐.
+
+Released under the [MIT License](LICENSE).
