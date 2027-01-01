@@ -222,7 +222,7 @@ def boundaries(scenes, words, duration):
     return edges
 
 
-def write_srt(path, words, delay=INTRO_FRAMES+1):
+def write_srt(path, words, delay=INTRO_FRAMES + 1):
     def stamp(t):
         ms = round((t + delay / FPS) * 1000)
         return f"{ms // 3600000:02d}:{ms // 60000 % 60:02d}:{ms // 1000 % 60:02d},{ms % 1000:03d}"
@@ -285,13 +285,38 @@ def main():
         edges = [0, 19.25, 47.64, 69.88, 99.8, 123.96, total_sec]
     else:
         edges = boundaries(scenes, words, total_sec)
+    if sb["episode_slug"] == "003-phantom-traffic":
+        # Retain the original waveform and timing in the audio cache. Slow the
+        # distribution copy without changing pitch or re-synthesizing speech.
+        target = public_dir / audio_file
+        subprocess.run(
+            [
+                "ffmpeg",
+                "-v",
+                "error",
+                "-y",
+                "-i",
+                str(wav_path),
+                "-af",
+                "atempo=0.90",
+                "-c:a",
+                "pcm_s16le",
+                str(target),
+            ],
+            check=True,
+        )
+        wav_path = target
+        ratio = probe_duration(target) / total_sec
+        total_sec *= ratio
+        edges = [edge * ratio for edge in edges]
+        words = [dict(w, start=w["start"] * ratio, end=w["end"] * ratio) for w in words]
     windows = {sc["id"]: (a, b) for sc, a, b in zip(scenes, edges, edges[1:])}
     long_scenes = timed(scenes, windows)
     direct = sb["episode_slug"] == "003-phantom-traffic"
-    write_srt(ep_dir / "tmp" / "captions.srt", words, 0 if direct else INTRO_FRAMES+1)
+    write_srt(ep_dir / "tmp" / "captions.srt", words, 0 if direct else INTRO_FRAMES + 1)
     if direct:
-        for sc, edge in zip(scenes,edges):
-            print("CUT",sc["id"],round(edge,2))
+        for sc, edge in zip(scenes, edges):
+            print("CUT", sc["id"], round(edge, 2))
 
     if sb["episode_slug"].startswith("002-"):
         windows["s4-kelly-formula"] = (85.57, 99.8)

@@ -17,7 +17,7 @@ function dot(x,y,r,c){g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,T);g.fill()}
 function glow(x,y,r,c){let l=g.createRadialGradient(x,y,0,x,y,r);l.addColorStop(0,c);l.addColorStop(1,c.slice(0,7)+'00');box(x-r,y-r,r*2,r*2,l)}
 function gradient(x,y,a,b,c,d){let l=g.createLinearGradient(x,y,a,b);l.addColorStop(0,c);l.addColorStop(1,d);return l}
 function arrow(x,y,a,b,c,w=5){line(x,y,a,b,c,w);g.save();g.translate(a,b);g.rotate(Math.atan2(b-y,a-x));line(0,0,-w*3,-w*2,c,w);line(0,0,-w*3,w*2,c,w);g.restore()}
-function tag(s,x,y,c=mint,size=25){text(s,x,y,size,c,'left',W-120,mono)}
+function tag(s,x,y,c=mint,size=32){text(s,x,y,size,c,'left',W-120,mono)}
 const cache=new Map();
 function cached(key,w,h,draw){
  if(!cache.has(key)){let main=g,c=createCanvas(w,h);g=c.getContext('2d');draw();g=main;cache.set(key,c)}
@@ -99,7 +99,7 @@ function track(x,y,r,time,k=0,mode='speed',rot=0){
  }
  g.restore()
 }
-function ringLabel(x,y,r,s,sub,c=ice){text(s,x,y-r*.04,r*.26,c,'center',r*1.36);text(sub,x,y+r*.22,r*.103,grey,'center',r*1.23,mono)}
+function ringLabel(x,y,r,s,sub,c=ice){text(s,x,y-r*.04,r*.26,c,'center',r*1.36);text(sub,x,y+r*.245,r*.138,ice,'center',r*1.58,mono)}
 function cover(v){
  init(v?1080:1280,v?1920:720);g.drawImage(city(),0,0);
  const x=v?540:920,y=v?1090:370,r=v?398:309;
@@ -155,13 +155,13 @@ function graph(s,p,y,c,x=106,w=675){
  }
  g.strokeStyle=col;g.lineWidth=k===1?6:3;g.stroke()
  }
- tag('MIN',x,y+42,red,27);tag('AVERAGE',x+102,y+42,mint,27);tag('MAX',x+275,y+42,blue,27);tag('MPH',x+w-62,y+42,grey,20)
+ tag('MIN',x,y+42,red,32);tag('AVERAGE',x+102,y+42,mint,32);tag('MAX',x+310,y+42,blue,32);tag('MPH',x+w-62,y+42,grey,20)
 }
 function speedView(t,k,headline,mode='follow'){
  const v=snap(t,k).v;
  track(1364,511,352,t,k,mode);
  ringLabel(1364,511,352,clock(t),'MODEL TIME');
- big('SIMULATION    /    '+headline,(mph(Math.min(...v))).toFixed(1)+' mph','Slowest car',mint);
+ big('MODEL  /  '+headline,(mph(Math.min(...v))).toFixed(1)+' mph','Slowest car',mint);
  graph(k,t,801,mint)
 }
 function compare(t,isResult,p){
@@ -171,26 +171,33 @@ function compare(t,isResult,p){
  const [x,y]=a[k];let v=snap(t,k).v;
  track(x,y,r,t,k);
  let end=isResult&&p>.47;
- ringLabel(x,y,r,(end?[8.2,10.5][k]:mph(avg(v))).toFixed(1),end?'FINAL AVG · MPH':'LIVE AVG · MPH',k?gold:ice);
- text(k?'One steady car':'Ordinary following',x,y-r*1.29,vertical?39:38,k?gold:ice,'center');
- if(isResult&&p>.7)text('Peak now   '+mph(Math.max(...v)).toFixed(1)+' mph',x,y+r*1.29,30,blue,'center',690,mono)
+ ringLabel(x,y,r,(end?[8.2,10.5][k]:mph(avg(v))).toFixed(1),end?'AVG MPH':'MPH NOW',k?gold:ice);
+ text(k?'One steady car':'Ordinary following',x,y-r*1.29,vertical?44:44,k?gold:ice,'center');
+ if(isResult&&p>.7&&!vertical)text('Peak now   '+mph(Math.max(...v)).toFixed(1)+' mph',x,y+r*1.29,30,blue,'center',690,mono)
  }
  if(!vertical)line(960,200,960,888,'#34485f',2);
+ if(isResult&&p>.47)text('FINAL 20 SECONDS',vertical?528:960,vertical?885:128,vertical?32:33,mint,'center',650,mono)
+
 }
 function heatmap(p){
  const x=188,y=255,w=1540,h=607;
  const img=cached('map',w,h,()=>{
  box(0,0,w,h,'#08162a');
- for(let i=0;i<2400;i+=2){
- let f=flights[0][i];for(let j=0;j<22;j++)box(f.x[j]%230*w/230,i*h/2400,6,2,hue(f.v[j]))
+ for(let i=0;i<2400;i+=3){
+ let f=flights[0][i];for(let j=0;j<22;j++){
+ let px=f.x[j]%230*w/230,py=i*h/2400;
+ if(f.v[j]<1.8)box(px,py,18,5,red);
+ else if(f.v[j]<3.1)box(px,py,10,3,gold);
+ else if(j%5===0)box(px,py,9,3,'#3a9e99');
+ }
  }});
  let q=clamp(.04+p*1.67);
  g.save();g.beginPath();g.rect(x,y,w,h*q);g.clip();g.drawImage(img,x,y);g.restore();
- for(let i=0;i<5;i++){text(i+':00',x-24,y+i*h/4,29,grey,'right',140,mono);line(x,y+i*h/4,x+w,y+i*h/4,'#75869b66',1)}
- text('Position around the track',x,183,44);arrow(890,183,1399,183,mint);
+ for(let i=0;i<5;i++){text(i+':00',x-24,y+i*h/4,36,grey,'right',140,mono);line(x,y+i*h/4,x+w,y+i*h/4,'#75869b66',1)}
+ text('Cars move forward',x,167,53);arrow(800,167,1460,167,mint,6);
  line(x,y+h*q,x+w,y+h*q,ice,3);
  if(p>.63){let z=(p-.63)/.37;let a=Math.floor(1700+z*680),f=flights[0][a],j=f.v.indexOf(Math.min(...f.v)),xx=x+w*(f.x[j]%230)/230,yy=y+h*a/2400;glow(xx,yy,90,'#ff7e4d8a');arc(xx,yy,32,ice,4)}
- tag('MOVING',x,913,mint);tag('SLOWING',x+232,913,gold);tag('CRAWLING',x+469,913,red);
+ tag('SAMPLE CARS',x,901,mint,34);tag('SLOWING',x+342,901,gold,34);tag('CRAWLING',x+624,901,red,34);if(p>.6){tag('JAM',1633,901,red,34);arrow(1595,901,1272,901,red,7)}
 }
 function gapScene(p,style){
  const example=style==='numbers',buffer=style==='buffer';
@@ -206,14 +213,14 @@ function gapScene(p,style){
  }
  return
  }
- let frac=clamp((p-.14)/.50),gap=example?775-284*frac:710-380*ease(p*1.6)+300*ease((p-.64)/.35);
+ let frac=clamp((p-.22)/.33),gap=example?775-284*frac+172*ease((p-.71)/.29):710-380*ease(p*1.6)+300*ease((p-.64)/.35);
  let end=1535,start=end-gap;
  highway(643,1,0,'single');car(end,643,0,193,mint);car(start,643,0,193,gold,frac>.85);
  if(!example)for(let i=1;i<=4;i++)car(start-i*239,643,0,187,grey,true);
  arrow(start+101,509,end-102,509,ice,4);arrow(end-102,509,start+101,509,ice,4);
- text(example?'30 mph':'Following car',start,804,39,gold,'center');
+ text(example?(p<.71?'30 mph':'Below 20 mph'):'Following car',start,804,39,gold,'center');
  text(example?'20 mph':'Lead car',end,804,39,mint,'center');
- if(example){big('ONE SECOND AT A 10 MPH DIFFERENCE', (14.667*frac).toFixed(1)+' ft','Gap lost',gold,109,281,1150)}
+ if(example){big('ONE SECOND AT A 10 MPH DIFFERENCE', (p<.71?(14.667*frac).toFixed(1)+' ft':'Regain space'),p<.71?'Gap lost':'Slow down more than the lead car',gold,109,281,1150)}
  else {text('Who gets the open space?',110,254,85,ice);tag('WATCH THE GOLD CAR',115,358,gold)}
 }
 function scene(s,p,t){
@@ -232,7 +239,7 @@ function scene(s,p,t){
  let a=id==='cold'?['One tap.','A full stop.','Nearly 3 minutes later.']:id==='end'?['You went','one way.','The jam went the other.']:['One road.','Two motions.','Follow the white dot.'];
  tag(id==='end'?'Δ   DELTAPROOF':'THE PHANTOM JAM',102,283,mint);
  text(a[0],94,413,111,ice,'left',777);text(a[1],94,543,111,p>.25?red:ice,'left',798);text(a[2],102,685,48,grey,'left',799);
- arrow(106,807,106+623*(.22+.78*ease(p*3)),807,mint,6);arrow(735,849,735-623*(.22+.78*ease(p*3)),849,red,6)
+ tag('CARS',110,789,mint,35);arrow(274,789,274+470*(.22+.78*ease(p*3)),789,mint,6);tag('JAM',657,865,red,35);arrow(610,865,610-488*(.22+.78*ease(p*3)),865,red,6)
  }
  }else if(id==='experiment'||id==='field'){
  let japan=id==='experiment',tm=japan?mix(0,224,p**1.65):p<.64?mix(48,183,p/.64):mix(120,224,(p-.64)/.36);
@@ -241,8 +248,8 @@ function scene(s,p,t){
  ringLabel(x,y,r,'22','VEHICLES');
  let index=japan?(p<.21?0:p<.45?1:p<.74?2:3):(p<.50?0:p<.64?1:p<.85?2:3),labels=japan?['Japan','230 meters','~19 mph','A jam forms']:['Experiment C','161 seconds','218 seconds','Wave fades'],sub=japan?['A road with no exits','Around the circle','Requested pace','No obstacle required']:['One controlled vehicle','A wave appears','Controller switched on','Less stop-and-go traffic'];
  if(vertical){text(labels[index],540,360,78,ice,'center',940);text(sub[index],540,1382,44,mint,'center',940)}
- else{big(japan?'JAPAN    /    2008':'FIELD TRIAL    /    2018',labels[index],sub[index],gold,104,459,767);tag('ILLUSTRATION',108,771,grey,22)}
- tag(japan?'SUGIYAMA ET AL.  /  2008':'STERN ET AL.  /  2018',vertical?244:106,vertical?1450:821,grey,vertical?31:23)
+ else{big(japan?'JAPAN    /    2008':'FIELD TRIAL    /    2018',labels[index],sub[index],gold,104,459,767);tag('ILLUSTRATION',108,764,grey,29)}
+ tag(japan?'SUGIYAMA ET AL.  /  2008':'STERN ET AL.  /  2018',vertical?164:106,vertical?1450:821,ice,vertical?39:30)
  }else if(id==='line'){
  let tm=181+50*p;flat(tm,538,true);
  text('Cars travel forward',108,217,68);arrow(114,322,1720,322,mint,8);
@@ -296,7 +303,7 @@ function draw(s,p,t,index,total,props,elapsed){
  text(props.hookHeadline,529,192,53,ice,'center',886)
  }else{
  box(0,0,W,112,gradient(0,0,0,112,'#030918fc','#03091800'));
- tag('Δ  DELTAPROOF',86,62,mint,25);text(String(index+1).padStart(2,'0')+'   /   '+s.title.toUpperCase(),1830,62,24,grey,'right',1230,mono)
+ tag('Δ  DELTAPROOF',86,62,mint,31);text(String(index+1).padStart(2,'0')+'   /   '+s.title.toUpperCase(),1830,62,31,ice,'right',1230,mono)
  }
  captions(props.words||[],elapsed);
  box(0,H-7,W,7,'#263749');box(0,H-7,W*(index+p)/total,7,mint);
