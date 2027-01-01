@@ -1,8 +1,15 @@
-"""Extracts word-level timestamps from narration.wav using faster-whisper (CPU-friendly)."""
+"""Extracts word-level timestamps from narration.wav using faster-whisper (CPU-friendly).
+
+Decodes audio via ffmpeg to 16 kHz mono float32 PCM before passing to
+faster-whisper so alignment never breaks on PyAV API changes.
+"""
 import argparse
 import json
 import os
+import subprocess
 from pathlib import Path
+
+import numpy as np
 from dotenv import load_dotenv
 
 
@@ -12,6 +19,15 @@ def format_srt_ts(seconds: float) -> str:
     m, rem = divmod(rem, 60000)
     s, ms = divmod(rem, 1000)
     return f"{h:02d}:{m:02d}:{s:02d},{ms:03d}"
+
+
+def load_audio_ffmpeg(wav_path: Path, sample_rate: int = 16000) -> np.ndarray:
+    cmd = [
+        "ffmpeg", "-v", "error", "-i", str(wav_path),
+        "-f", "f32le", "-ac", "1", "-ar", str(sample_rate), "-",
+    ]
+    pcm = subprocess.check_output(cmd)
+    return np.frombuffer(pcm, dtype=np.float32)
 
 
 def main():
@@ -29,7 +45,8 @@ def main():
 
     model_name = os.getenv("WHISPER_MODEL", "small.en")
     model = WhisperModel(model_name, device="cpu", compute_type="int8")
-    segments, info = model.transcribe(str(wav_path), word_timestamps=True)
+    audio = load_audio_ffmpeg(wav_path, sample_rate=16000)
+    segments, info = model.transcribe(audio, word_timestamps=True)
 
     words = []
     srt_lines = []
