@@ -1,24 +1,24 @@
 """Modular Gemini 3.8 TTS generator (batched to minimize RPD usage).
 
-Uses Gemini 3.8 Flash TTS (`gemini-3.8-flash-tts`) by default on the required
-`v1beta` API, with `gemini-3.8-flash-lite-tts` available via GEMINI_TTS_MODEL.
+Uses Gemini 3.8 Flash TTS (`gemini-3.8-flash-tts`) on the v1beta API.
 Narration tone/pacing is passed via structured `speech_metadata` on each Part
 rather than inline text directions.
 
 Includes:
 - Pre-TTS sanitizer that strips/normalizes plain-text and bracketed stage
   directions so they are never spoken aloud.
-- Skip-if-exists caching (use --force to regenerate audio/narration.wav).
+- Content-based caching and a hard daily reservation before any new request.
 """
+
 import argparse
-import budget
 import json
 import os
 import re
 import wave
 from pathlib import Path
-from dotenv import load_dotenv
 
+import budget
+from dotenv import load_dotenv
 
 DEFAULT_MODEL = "gemini-3.8-flash-tts"
 DEFAULT_API_VERSION = "v1beta"
@@ -50,7 +50,9 @@ def sanitize_narration(text: str) -> str:
     return cleaned
 
 
-def write_audio(path: Path, audio_bytes: bytes, mime_type: str = "", sample_rate: int = 24000):
+def write_audio(
+    path: Path, audio_bytes: bytes, mime_type: str = "", sample_rate: int = 24000
+):
     """Write Gemini TTS audio bytes to disk.
 
     Gemini 3.8 TTS returns standard RIFF WAV (`audio/wav`) on unary requests by
@@ -71,8 +73,14 @@ def write_audio(path: Path, audio_bytes: bytes, mime_type: str = "", sample_rate
 def main():
     load_dotenv()
     parser = argparse.ArgumentParser()
-    parser.add_argument("--storyboard", required=True, help="Path to episode storyboard.json")
-    parser.add_argument("--force", action="store_true", help="Regenerate narration.wav even if it already exists")
+    parser.add_argument(
+        "--storyboard", required=True, help="Path to episode storyboard.json"
+    )
+    parser.add_argument(
+        "--force",
+        action="store_true",
+        help="Regenerate narration.wav even if it already exists",
+    )
     args = parser.parse_args()
 
     sb_path = Path(args.storyboard)
@@ -102,7 +110,9 @@ def main():
         raw_text = scene["narration"].strip()
         text = sanitize_narration(raw_text)
         if text != raw_text:
-            print(f"[SANITIZED] Scene {scene.get('id', '?')}: stripped stage directions before TTS")
+            print(
+                f"[SANITIZED] Scene {scene.get('id', '?')}: stripped stage directions before TTS"
+            )
         if not text:
             continue
         style = (scene.get("tts_style") or default_style).strip()
@@ -113,6 +123,10 @@ def main():
             )
         )
 
+    if sb["episode_slug"] != "002-kelly-criterion-why-all-in-breaks":
+        from preflight import check
+
+        check(sb)
     if model != DEFAULT_MODEL or not parts or sum(len(p.text) for p in parts) > 9600:
         raise ValueError("Unapproved model or script size")
     digest = budget.fingerprint(parts, model, voice, api_version)
@@ -122,7 +136,9 @@ def main():
         raise RuntimeError("Launch is cache only")
     client = genai.Client(
         api_key=api_key,
-        http_options=types.HttpOptions(api_version=api_version, retry_options=types.HttpRetryOptions(attempts=1)),
+        http_options=types.HttpOptions(
+            api_version=api_version, retry_options=types.HttpRetryOptions(attempts=1)
+        ),
     )
 
     store, bucket = budget.reserve(digest)
@@ -141,7 +157,9 @@ def main():
 
     inline_data = resp.candidates[0].content.parts[0].inline_data
     tmp = out_wav.with_suffix(".partial")
-    write_audio(tmp, inline_data.data, mime_type=getattr(inline_data, "mime_type", "") or "")
+    write_audio(
+        tmp, inline_data.data, mime_type=getattr(inline_data, "mime_type", "") or ""
+    )
     store.upload_file(str(tmp), bucket, f"deltaproof/narration/{digest}.wav")
     budget.install(tmp, out_wav, digest)
     print(f"Generated batched TTS audio ({model}, {api_version}): {out_wav}")

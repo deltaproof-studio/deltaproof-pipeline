@@ -1,13 +1,14 @@
 """Uploads rendered DeltaProof MP4s, thumbnails, captions, and scheduler manifest.json to Cloudflare R2."""
+
 import argparse
 import hashlib
-import budget
 import json
 import mimetypes
 import os
 from pathlib import Path
 
 import boto3
+import budget
 from dotenv import load_dotenv
 
 
@@ -36,7 +37,10 @@ def main():
 
     uploaded = []
     thumbnail_entry = None
-    files_to_push = [ep_dir/"renders"/name for name in ["master-16x9.mp4"]+[i["id"]+".mp4" for i in sb["shorts"]]]
+    files_to_push = [
+        ep_dir / "renders" / name
+        for name in ["master-16x9.mp4"] + [i["id"] + ".mp4" for i in sb["shorts"]]
+    ]
     for name in ("thumbnail.png", "thumbnail-short.png"):
         p = ep_dir / "renders" / name
         if p.exists():
@@ -45,9 +49,9 @@ def main():
     if srt.exists():
         files_to_push.append(srt)
 
-    if not srt.exists() or not (ep_dir/"renders"/"thumbnail.png").exists():
+    if not srt.exists() or not (ep_dir / "renders" / "thumbnail.png").exists():
         raise ValueError("Missing captions or thumbnail")
-    budget.capacity(s3,bucket,sum(f.stat().st_size for f in files_to_push)+100000)
+    budget.capacity(s3, bucket, sum(f.stat().st_size for f in files_to_push) + 100000)
     for fp in files_to_push:
         if fp.name.startswith("raw-"):
             continue
@@ -57,7 +61,7 @@ def main():
         url = f"{public_base}/{key}" if public_base else f"r2://{bucket}/{key}"
         entry = {"file": fp.name, "key": key, "url": url}
         with fp.open("rb") as f:
-            entry["sha256"] = hashlib.file_digest(f,"sha256").hexdigest()
+            entry["sha256"] = hashlib.file_digest(f, "sha256").hexdigest()
         uploaded.append(entry)
         if fp.name == "thumbnail.png":
             thumbnail_entry = entry
@@ -75,7 +79,9 @@ def main():
     manifest_path = ep_dir / "renders" / "manifest.json"
     manifest_path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     m_key = f"{prefix}/{slug}/manifest.json"
-    s3.upload_file(str(manifest_path), bucket, m_key, ExtraArgs={"ContentType": "application/json"})
+    s3.upload_file(
+        str(manifest_path), bucket, m_key, ExtraArgs={"ContentType": "application/json"}
+    )
     print(f"Published scheduler manifest -> {m_key}")
 
 

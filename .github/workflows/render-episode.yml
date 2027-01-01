@@ -31,21 +31,17 @@ jobs:
     env:
       SLUG: ${{ inputs.episode_slug }}
       ALLOW_FREE_TTS: ${{ inputs.allow_free_tts }}
-      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       GEMINI_API_VERSION: "v1beta"
       GEMINI_TTS_MODEL: ${{ vars.GEMINI_TTS_MODEL || 'gemini-3.8-flash-tts' }}
       GEMINI_TTS_VOICE: ${{ vars.GEMINI_TTS_VOICE || 'Charon' }}
-      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
-      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
-      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-      R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
-      R2_PUBLIC_BASE_URL: ${{ secrets.R2_PUBLIC_BASE_URL }}
       REMOTION_CONCURRENCY: "2"
       VIDEO_CACHE_SIZE_IN_BYTES: "2097152000"
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Validate slug
         run: '[[ "$SLUG" =~ ^[0-9]{3,}-[a-z0-9-]+$ ]]'
@@ -69,11 +65,10 @@ jobs:
 
       - name: Install Remotion deps
         working-directory: remotion
-        run: npm install
+        run: npm ci && npx --no-install tsc --noEmit
 
-      - name: Validate storyboard JSON
-        run: |
-          python3 -c "import json, jsonschema; jsonschema.validate(json.load(open('episodes/${{ inputs.episode_slug }}/storyboard.json')), json.load(open('schemas/storyboard.schema.json'))); print('STORYBOARD VALID')"
+      - name: Validate script and packaging before TTS
+        run: python3 scripts/preflight.py "$SLUG"
 
       - name: Compute TTS Script Hash
         id: hash
@@ -101,6 +96,12 @@ jobs:
 
       - name: Resolve durable narration or reserve one free call
         env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
+          R2_PUBLIC_BASE_URL: ${{ secrets.R2_PUBLIC_BASE_URL }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           LEGACY_CACHE: ${{ steps.tts_cache.outputs.cache-hit }}
         run: |
           python3 scripts/generate_tts.py --storyboard "episodes/${{ inputs.episode_slug }}/storyboard.json"
@@ -123,7 +124,7 @@ jobs:
         run: |
           python3 scripts/generate_sfx.py --episode "episodes/${{ inputs.episode_slug }}"
 
-      - name: Generate High-CTR Thumbnails (16:9 + 9:16)
+      - name: Prepare Episode Thumbnails (16:9 + 9:16)
         run: |
           python3 scripts/generate_thumbnail.py --episode "episodes/${{ inputs.episode_slug }}"
 
@@ -143,9 +144,15 @@ jobs:
       - name: Mix SFX, Normalize Audio (-14 LUFS), Prepend Frame-0 Thumbnail & FFprobe QC
         run: python3 scripts/postprocess_ffmpeg.py --episode "episodes/${{ inputs.episode_slug }}"
 
-      - name: Blank-Frame QC Gate (Verify Every Scene Midpoint)
+      - name: Blank-Frame QC Gate (Three Samples Per Scene)
         run: python3 scripts/qc_frames.py --episode "episodes/${{ inputs.episode_slug }}"
 
       - name: Upload Finished Videos, Thumbnails & Manifest to Cloudflare R2
         if: ${{ inputs.upload_r2 }}
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
+          R2_PUBLIC_BASE_URL: ${{ secrets.R2_PUBLIC_BASE_URL }}
         run: python3 scripts/upload_to_r2.py --episode "episodes/${{ inputs.episode_slug }}"

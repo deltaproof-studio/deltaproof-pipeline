@@ -1,35 +1,33 @@
-# DeltaProof YouTube-Only Scheduler Guide
+# DeltaProof release guide
 
-Isolated Direct API scheduler strictly for **`@DeltaProof`** (separate SQLite DB `scheduler/deltaproof_scheduler.db`, completely isolated from `upanishad-studio`, `datakibaate`, and `lafda-studio`).
+The production agent creates original episodes and reviews the rendered files. The queue worker can schedule reviewed releases independently. All commands below run from the repository root with the project virtual environment active.
 
-## One-Time Setup (3 minutes)
-1. Install scheduler dependencies into `.venv`:
-   ```powershell
-   .venv\Scripts\python.exe -m pip install -r scheduler\requirements-scheduler.txt
-   ```
-2. In **Google Cloud Console** (under your `@DeltaProof` **Manager** account):
-   - Enable **YouTube Data API v3**
-   - Create an **OAuth 2.0 Client ID** (Application type: **Desktop app**)
-   - Save the downloaded JSON as: `scheduler/secrets/client_secrets.json` *(gitignored!)*
-3. Verify phone number in **YouTube Studio → Settings → Channel → Feature eligibility → Intermediate features** so `thumbnails.set` is unlocked.
-4. Authenticate once:
-   ```powershell
-   .venv\Scripts\python.exe scheduler\youtube_scheduler.py auth
-   ```
+## Setup
 
-## Daily Usage
-```powershell
-# 1. Pull completed episodes from Cloudflare R2 manifests
-.venv\Scripts\python.exe scheduler\youtube_scheduler.py sync-r2
+Install requirements.txt and scheduler/requirements-scheduler.txt and provide FFmpeg and FFprobe. Save your Desktop OAuth client in scheduler/secrets/client_secrets.json. Run the following once and choose the @DeltaProof channel.
 
-# 2. Assign Tue/Fri 2:00 PM EST (12:30 AM IST next day) + staggered Shorts slots
-.venv\Scripts\python.exe scheduler\youtube_scheduler.py plan
+    python scheduler/youtube_scheduler.py auth
 
-# 3. Preview safely (no uploads)
-.venv\Scripts\python.exe scheduler\youtube_scheduler.py publish
+Consent stays local. If quota is exhausted, the next eligible cycle verifies pending credentials. A different handle or channel ID stops uploads. The worker never opens a login window. Use scheduler/install_task.ps1 once on the publishing computer to register a limited, signed-in user task. Keep one authoritative scheduler database.
 
-# 4. Upload & schedule live via official YouTube Data API v3
-.venv\Scripts\python.exe scheduler\youtube_scheduler.py publish --live
-```
+## Queue and review
 
-Or double-click **`scheduler\Schedule-DeltaProof.cmd`** anytime to inspect status.
+    python scheduler/youtube_scheduler.py sync-r2
+    python scheduler/youtube_scheduler.py plan
+    python scheduler/youtube_scheduler.py publish
+    python scheduler/youtube_scheduler.py review SLUG
+
+Publish without --live only previews the queue. Review downloads the versioned package to scheduler/downloads and checks its hashes, duration, stream types, audio, blank frames, thumbnail and subtitles. Inspect the voice, cuts, chart claims, subtitles and covers. Only after editorial review, substitute the printed digest below.
+
+    python scheduler/youtube_scheduler.py review SLUG --accept DIGEST
+    python scheduler/youtube_scheduler.py cycle
+
+Cycle can schedule public releases. It refreshes the queue, checks the account, reconciles remote IDs and schedules only approved packages. Main videos use Tuesdays and Fridays at 2 p.m. New York time. Each Short gets the next unoccupied non-master day. The scheduler keeps new uploads private until thumbnail and caption work succeeds. The local worker log and database stay outside Git. Pause automatic publishing by disabling both the Windows queue task and the separate studio automation. Already scheduled uploads remain scheduled on YouTube.
+
+## Recovery
+
+- An uploading row without an ID means the response was ambiguous. Compare YouTube Studio before any retry. Never erase the row and re-upload blindly.
+- A finishing row retains the remote ID. Fix the issue with thumbnail or caption permissions and rerun cycle.
+- A held row needs investigation in Studio. Do not automatically republish a video someone made private.
+- A package with a different revision or file digest requires fresh review. Do not change the bytes of already scheduled releases.
+- Keep the laptop online and signed in for local jobs. Once scheduling is confirmed, YouTube handles release without this computer.

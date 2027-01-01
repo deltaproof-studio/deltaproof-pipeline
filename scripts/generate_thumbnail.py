@@ -159,6 +159,14 @@ def main():
 
     thumb_main = renders / "thumbnail.png"
     thumb_short = renders / "thumbnail-short.png"
+    if sb["episode_slug"] != "002-kelly-criterion-why-all-in-breaks":
+        # Do not reuse the launch artwork or its numbers on unrelated stories.
+        for name, target, size in (("cover.png",thumb_main,(1280,720)),("cover-vertical.png",thumb_short,(1080,1920))):
+            with Image.open(ep_dir/name) as img:
+                if img.size != size:
+                    raise ValueError("Wrong custom cover size")
+                img.convert("RGB").save(target)
+        return
     make_landscape(sb, thumb_main)
     make_vertical(sb, thumb_short)
     print(f"Generated thumbnails -> {thumb_main} (1280x720) & {thumb_short} (1080x1920)")
