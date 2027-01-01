@@ -60,10 +60,18 @@ jobs:
 
       - name: Install FFmpeg & Python deps
         run: |
-          sudo apt-get update && sudo apt-get install -y ffmpeg
+          sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core
           pip install -r requirements.txt
 
+      - name: Install traffic renderer
+        if: inputs.episode_slug == '003-phantom-traffic'
+        run: |
+          npm ci --prefix "episodes/$SLUG" --no-audit --no-fund
+          node --check "episodes/$SLUG/film.cjs"
+
       - name: Install Remotion deps
+        if: inputs.episode_slug != '003-phantom-traffic'
+
         working-directory: remotion
         run: npm ci && npx --no-install tsc --noEmit
 
@@ -128,7 +136,12 @@ jobs:
         run: |
           python3 scripts/generate_thumbnail.py --episode "episodes/${{ inputs.episode_slug }}"
 
+      - name: Render traffic simulation, captions and both vertical cuts
+        if: inputs.episode_slug == '003-phantom-traffic'
+        run: node "episodes/$SLUG/film.cjs" render
+
       - name: Render 16:9 Long-Form & All Narrated 9:16 Shorts via Remotion
+        if: inputs.episode_slug != '003-phantom-traffic'
         working-directory: remotion
         run: |
           EP="../episodes/${{ inputs.episode_slug }}"
@@ -142,6 +155,7 @@ jobs:
           done
 
       - name: Mix SFX, Normalize Audio (-14 LUFS), Prepend Frame-0 Thumbnail & FFprobe QC
+        if: inputs.episode_slug != '003-phantom-traffic'
         run: python3 scripts/postprocess_ffmpeg.py --episode "episodes/${{ inputs.episode_slug }}"
 
       - name: Blank-Frame QC Gate (Three Samples Per Scene)

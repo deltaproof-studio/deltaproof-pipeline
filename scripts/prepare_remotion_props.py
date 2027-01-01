@@ -222,9 +222,9 @@ def boundaries(scenes, words, duration):
     return edges
 
 
-def write_srt(path, words):
+def write_srt(path, words, delay=INTRO_FRAMES+1):
     def stamp(t):
-        ms = round((t + (INTRO_FRAMES + 1) / FPS) * 1000)
+        ms = round((t + delay / FPS) * 1000)
         return f"{ms // 3600000:02d}:{ms // 60000 % 60:02d}:{ms // 1000 % 60:02d},{ms % 1000:03d}"
 
     path.parent.mkdir(exist_ok=True)
@@ -287,7 +287,12 @@ def main():
         edges = boundaries(scenes, words, total_sec)
     windows = {sc["id"]: (a, b) for sc, a, b in zip(scenes, edges, edges[1:])}
     long_scenes = timed(scenes, windows)
-    write_srt(ep_dir / "tmp" / "captions.srt", words)
+    direct = sb["episode_slug"] == "003-phantom-traffic"
+    write_srt(ep_dir / "tmp" / "captions.srt", words, 0 if direct else INTRO_FRAMES+1)
+    if direct:
+        for sc, edge in zip(scenes,edges):
+            print("CUT",sc["id"],round(edge,2))
+
     if sb["episode_slug"].startswith("002-"):
         windows["s4-kelly-formula"] = (85.57, 99.8)
 
@@ -299,8 +304,8 @@ def main():
         "scenes": long_scenes,
         "audioFile": audio_file,
         "words": words,
-        "introFrames": INTRO_FRAMES,
-        "outroFrames": OUTRO_FRAMES,
+        "introFrames": 0 if direct else INTRO_FRAMES,
+        "outroFrames": 0 if direct else OUTRO_FRAMES,
     }
     (render_tmp / "long-props.json").write_text(
         json.dumps(long_props, indent=2), encoding="utf-8"

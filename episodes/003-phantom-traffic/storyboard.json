@@ -1,0 +1,196 @@
+{
+  "episode_slug": "003-phantom-traffic",
+  "metadata": {
+    "title": "Why Traffic Jams Appear Out of Nowhere",
+    "description": "No crash. No construction. Just 22 cars on a circle. How can a traffic jam start, travel backward and catch the same driver twice?\n\nWe built a simulation and replayed the exact same road twice. Watch what happens when one car changes its timing. The mph comparisons are from our own illustrative model, with parameters chosen to show unstable traffic. The field experiments used different conditions and controllers. This video is an explanation of traffic flow, not driving advice.\n\nResearch and model\nSugiyama et al. (2008) https://doi.org/10.1088/1367-2630/10/3/033001\nStern et al. (2018) https://arxiv.org/abs/1705.01693\nIntelligent Driver Model https://traffic-simulation.de/info/info_IDM.html\n\nOriginal animations and simulation by DeltaProof. Narration generated with Gemini.\n\n#Traffic #ScienceExplained #DeltaProof",
+    "tags": [
+      "phantom traffic jam",
+      "traffic waves",
+      "traffic simulation",
+      "traffic engineering",
+      "stop and go traffic",
+      "science explained",
+      "DeltaProof"
+    ],
+    "sources": [
+      {
+        "label": "Sugiyama et al. 2008",
+        "url": "https://doi.org/10.1088/1367-2630/10/3/033001"
+      },
+      {
+        "label": "Stern et al. 2018",
+        "url": "https://arxiv.org/abs/1705.01693"
+      }
+    ]
+  },
+  "art_direction": "A midnight test track, overhead miniature vehicles, brake-light ripples, split timelines and live speed traces.",
+  "thumbnail_text": "WHO STOPPED?",
+  "scenes": [
+    {
+      "id": "cold",
+      "title": "Who stopped traffic?",
+      "narration": "Watch the white car. It's about to get caught in the same traffic jam twice. Twenty-two cars, no exits, no crash. We tapped the brakes once in a simulation, and nearly three minutes later, traffic came to a dead stop. Then we changed one car. Can you guess which one?",
+      "visual_type": "flow_diagram",
+      "accent_color": "#10B981",
+      "tts_style": "Natural American English science documentary. Warm, curious and conversational, like sharing a discovery with a friend. Around 145 words a minute. Brief pauses for reveals. Keep a consistent voice and energy, no announcer cadence."
+    },
+    {
+      "id": "experiment",
+      "title": "The road with no exit",
+      "narration": "In Japan, a team led by Yuki Sugiyama set up a track where it was almost impossible to miss anything. They put twenty-two cars on a circle about seven hundred and fifty feet around. No on ramps. No traffic lights. Nobody could cut in line. They asked the drivers to cruise at about nineteen miles an hour and keep their spacing as even as they could. At first, it worked. Then a group of cars bunched up. Drivers had to stop. A traffic jam had appeared on a road with absolutely nothing blocking it.",
+      "visual_type": "flow_diagram",
+      "accent_color": "#10B981",
+      "tts_style": "Natural American English science documentary. Warm, curious and conversational, like sharing a discovery with a friend. Around 145 words a minute. Brief pauses for reveals. Keep a consistent voice and energy, no announcer cadence."
+    },
+    {
+      "id": "wave",
+      "title": "Two directions",
+      "narration": "Watch what happens when I turn the cars into dots. Follow one dot and you're watching a driver. Follow the tightest bunch of dots and you're watching the jam. They move in opposite directions. That's a little hard to see on a circle, so let's cut the road right here and lay it flat.",
+      "visual_type": "flow_diagram",
+      "accent_color": "#10B981",
+      "tts_style": "Natural American English science documentary. Warm, curious and conversational, like sharing a discovery with a friend. Around 145 words a minute. Brief pauses for reveals. Keep a consistent voice and energy, no announcer cadence."
+    },
+    {
+      "id": "line",
+      "title": "Follow the red lights",
+      "narration": "Imagine you're watching from a pedestrian bridge. The cars pass underneath you from left to right. One driver slows down. The next driver has to brake a little farther to the left. The driver behind them brakes farther left still. Each driver rolls forward out of the slowdown, but a different driver joins it at the back. It's like a stadium wave. Nobody has to run around the stadium for the wave to make a full lap.",
+      "visual_type": "flow_diagram",
+      "accent_color": "#10B981",
+      "tts_style": "Natural American English science documentary. Warm, curious and conversational, like sharing a discovery with a friend. Around 145 words a minute. Brief pauses for reveals. Keep a consistent voice and energy, no announcer cadence."
+    },
+    {
+      "id": "numbers",
+      "title": "A second of hesitation",
+      "narration": "Take two cars traveling at thirty miles an hour. That's forty-four feet every second. Suppose the first car slows to twenty and the second keeps going at thirty for just one second. In that second, almost fifteen feet of space disappears. That's roughly the length of a car. Now the second driver wants some of that space back. Matching the speed of the first car would only freeze the gap. To open it up, the second car has to go slower.",
+      "visual_type": "flow_diagram",
+      "accent_color": "#10B981",
+      "tts_style": "Natural American English science documentary. Warm, curious and conversational, like sharing a discovery with a friend. Around 145 words a minute. Brief pauses for reveals. Keep a consistent voice and energy, no announcer cadence."
+    },
+    {
+      "id": "amplify",
+      "title": "The ripple grows",
+      "narration": "Pass that little correction down a crowded line of cars and a small dip in speed can turn into a full stop. It doesn't always happen. Give the same drivers plenty of space, and a disturbance can fade away. So let's test it. We're going to hold the road, the cars, and even the first tap on the brakes exactly the same.",
+      "visual_type": "flow_diagram",
+      "accent_color": "#10B981",
+      "tts_style": "Natural American English science documentary. Warm, curious and conversational, like sharing a discovery with a friend. Around 145 words a minute. Brief pauses for reveals. Keep a consistent voice and energy, no announcer cadence."
+    },
+    {
+      "id": "model",
+      "title": "Build a second road",
+      "narration": "This is our own computer model. We chose a crowded road where little changes can grow. These are simulated speeds, different from the Japanese test. We have twenty-two cars again. Each one checks three things. How fast am I going? How much space is in front of me? And how quickly am I catching the next car? Twenty times a second, every car uses those answers to decide how much to speed up or slow down.",
+      "visual_type": "flow_diagram",
+      "accent_color": "#10B981",
+      "tts_style": "Natural American English science documentary. Warm, curious and conversational, like sharing a discovery with a friend. Around 145 words a minute. Brief pauses for reveals. Keep a consistent voice and energy, no announcer cadence."
+    },
+    {
+      "id": "pulse",
+      "title": "One tap",
+      "narration": "We start them just over eleven miles an hour. Seven seconds in, we make one car brake for a second and a half. That's it. We let go. Look at the car we slowed down. It's already picking up speed again. If we only watched that car, we might decide we'd gotten away with it.",
+      "visual_type": "flow_diagram",
+      "accent_color": "#10B981",
+      "tts_style": "Natural American English science documentary. Warm, curious and conversational, like sharing a discovery with a friend. Around 145 words a minute. Brief pauses for reveals. Keep a consistent voice and energy, no announcer cadence."
+    },
+    {
+      "id": "clock",
+      "title": "The delayed stop",
+      "narration": "Let's speed up the clock. Forty seconds in, even the slowest car is still doing more than nine miles an hour. Two minutes in, the slowest car is down below five. Now watch the bottom of the speed scale. Two minutes and forty-four seconds into the run, a car finally stops. The only brake tap we put into this world ended more than two and a half minutes ago.",
+      "visual_type": "flow_diagram",
+      "accent_color": "#10B981",
+      "tts_style": "Natural American English science documentary. Warm, curious and conversational, like sharing a discovery with a friend. Around 145 words a minute. Brief pauses for reveals. Keep a consistent voice and energy, no announcer cadence."
+    },
+    {
+      "id": "map",
+      "title": "A fingerprint of traffic",
+      "narration": "There's a way to see all four minutes at once. Every row of this picture is the circular road unrolled, one moment later than the row above it. Bright dots are moving cars. The red marks are places where cars slow to a crawl. See those diagonal streaks? That's the same slowdown crossing our starting line again and again. The road wraps around, so a streak that leaves one side comes right back on the other.",
+      "visual_type": "flow_diagram",
+      "accent_color": "#10B981",
+      "tts_style": "Natural American English science documentary. Warm, curious and conversational, like sharing a discovery with a friend. Around 145 words a minute. Brief pauses for reveals. Keep a consistent voice and energy, no announcer cadence."
+    },
+    {
+      "id": "question",
+      "title": "Pick one car",
+      "narration": "Now, suppose you get control of one car. You can't add a lane. You can't change a speed limit. And you can't tell any of the other drivers what to do. Where would you spend that one move? My first instinct was to get the car at the front of the jam to accelerate faster. But there's another option. You could change the way a car arrives at the back.",
+      "visual_type": "flow_diagram",
+      "accent_color": "#10B981",
+      "tts_style": "Natural American English science documentary. Warm, curious and conversational, like sharing a discovery with a friend. Around 145 words a minute. Brief pauses for reveals. Keep a consistent voice and energy, no announcer cadence."
+    },
+    {
+      "id": "buffer",
+      "title": "The moving buffer",
+      "narration": "Picture two drivers approaching a line of stopped traffic. One rushes up to the last car, stops, and waits. The other leaves a bigger gap and rolls toward the line. By the time that second driver gets there, the line has started moving again. Both drivers might reach the same spot at the same time. But there's a big difference for the person behind them. In one case, they're following a car that stopped. In the other, they're following a car that kept moving.",
+      "visual_type": "flow_diagram",
+      "accent_color": "#10B981",
+      "tts_style": "Natural American English science documentary. Warm, curious and conversational, like sharing a discovery with a friend. Around 145 words a minute. Brief pauses for reveals. Keep a consistent voice and energy, no announcer cadence."
+    },
+    {
+      "id": "field",
+      "title": "A real test",
+      "narration": "Raphael Stern and his colleagues tested this idea on a real track. In experiment C, they had twenty-two vehicles. One of them could control its speed automatically. A camera in the middle watched the cars go around. Just under three minutes into the test, a traffic wave appeared. A little over three and a half minutes in, they switched on the controller. That single vehicle was able to dampen the wave.",
+      "visual_type": "flow_diagram",
+      "accent_color": "#10B981",
+      "tts_style": "Natural American English science documentary. Warm, curious and conversational, like sharing a discovery with a friend. Around 145 words a minute. Brief pauses for reveals. Keep a consistent voice and energy, no announcer cadence."
+    },
+    {
+      "id": "fork",
+      "title": "Split the timeline",
+      "narration": "Let's go back to our computer experiment. We're going to make an exact copy of the road at the two minute mark. Every car in the same place. Every speed identical. On the left, we'll let things play out as before. On the right, we'll change one car, the gold one. We're using our own rule here. Aim for a steady pace, adjust it as the gap changes, and brake if traffic gets too close.",
+      "visual_type": "flow_diagram",
+      "accent_color": "#10B981",
+      "tts_style": "Natural American English science documentary. Warm, curious and conversational, like sharing a discovery with a friend. Around 145 words a minute. Brief pauses for reveals. Keep a consistent voice and energy, no announcer cadence."
+    },
+    {
+      "id": "race",
+      "title": "Watch the gold car",
+      "narration": "For a moment, the gold car looks like it's making things worse. Look at the empty road it's leaving in front of it. That space feels wasted. But watch it shrink when the gold car catches up to slower traffic. The gap just absorbed part of a slowdown. The car behind has a smaller correction to make. And now the next car does, too.",
+      "visual_type": "flow_diagram",
+      "accent_color": "#10B981",
+      "tts_style": "Natural American English science documentary. Warm, curious and conversational, like sharing a discovery with a friend. Around 145 words a minute. Brief pauses for reveals. Keep a consistent voice and energy, no announcer cadence."
+    },
+    {
+      "id": "result",
+      "title": "The last twenty seconds",
+      "narration": "Can a single car make twenty-one other cars move faster as a group? We ran the same traffic jam twice. On one road, everybody followed the same rule. On the other, one car tried to hold a steadier pace. Over the final twenty seconds, the first road averaged eight point two miles an hour. The second averaged ten point five. The surprise is how it won. Look at the fastest cars. They're on the slower road. That's also where you'll find the cars standing still.",
+      "visual_type": "flow_diagram",
+      "accent_color": "#10B981",
+      "tts_style": "Natural American English science documentary. Warm, curious and conversational, like sharing a discovery with a friend. Around 145 words a minute. Brief pauses for reveals. Keep a consistent voice and energy, no announcer cadence."
+    },
+    {
+      "id": "limits",
+      "title": "What changes on a freeway?",
+      "narration": "So why don't we just do this on every freeway? Well, on our little circle, leave a gap and it stays yours. On a freeway, someone might change lanes and fill it. There's also a difference between a wave of braking and an actual bottleneck. If two lanes of traffic have to squeeze through one open lane, smoothing out the braking doesn't magically put the missing lane back.",
+      "visual_type": "flow_diagram",
+      "accent_color": "#10B981",
+      "tts_style": "Natural American English science documentary. Warm, curious and conversational, like sharing a discovery with a friend. Around 145 words a minute. Brief pauses for reveals. Keep a consistent voice and energy, no announcer cadence."
+    },
+    {
+      "id": "end",
+      "title": "What passed you?",
+      "narration": "The next time a traffic jam ends and you look around for what caused it, remember those two things we followed around the circle. The car, and the wave. You might spend ten minutes trying to catch up to the cause of a traffic jam. And without ever noticing, you might have passed right through it, traveling the other way.",
+      "visual_type": "flow_diagram",
+      "accent_color": "#10B981",
+      "tts_style": "Natural American English science documentary. Warm, curious and conversational, like sharing a discovery with a friend. Around 145 words a minute. Brief pauses for reveals. Keep a consistent voice and energy, no announcer cadence."
+    }
+  ],
+  "shorts": [
+    {
+      "id": "short-01",
+      "title": "22 Cars Made a Traffic Jam on an Empty Road",
+      "description": "A real experiment in Japan showed how traffic can jam on a track with no obstacles. Animated illustration of Sugiyama et al. (2008). #Traffic #Science #Shorts",
+      "scene_ids": [
+        "experiment"
+      ],
+      "hook_headline": "22 CARS. NO OBSTACLES.",
+      "cta_line": "The full experiment on DeltaProof"
+    },
+    {
+      "id": "short-02",
+      "title": "Can One Car Make Traffic Faster?",
+      "description": "We changed one car in a 22-car simulation. Watch the last 20 seconds of both runs. Results are illustrative, not road measurements. #Traffic #Simulation #Shorts",
+      "scene_ids": [
+        "result"
+      ],
+      "hook_headline": "ONE CAR CHANGES THE RACE",
+      "cta_line": "Watch the full experiment on DeltaProof"
+    }
+  ]
+}
