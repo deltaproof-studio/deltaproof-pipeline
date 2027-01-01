@@ -15,6 +15,15 @@
       "pillar": "Money & Economic Mechanics",
       "status": "seeded",
       "published_at": "2027-01-01"
+    },
+    {
+      "episode_slug": "002-kelly-criterion-why-all-in-breaks",
+      "title": "Why Betting Everything on a Winning Coin Flip Still Bankrupts You (The Kelly Criterion)",
+      "angle": "Expected value vs. geometric compounding (non-ergodicity): on a 60% biased even-money coin flip, betting 100% maximizes arithmetic mean while guaranteeing ruin, whereas f* = 2p - 1 = 20% maximizes long-run exponential growth.",
+      "pillar": "Math & Probability Paradoxes",
+      "status": "published",
+      "published_at": "2027-01-01",
+      "workflow_run_id": 53164663981
     }
   ]
 }
