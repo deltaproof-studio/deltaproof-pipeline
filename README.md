@@ -129,6 +129,44 @@ flowchart LR
 
 ---
 
+## Setup & Required Services ($0 Tier)
+
+### 1. Google AI Studio — Gemini API
+1. Create a free-tier API key at https://aistudio.google.com/apikey.
+2. Uses `gemini-3.8-flash-tts` (`gemini-3.8-flash-lite-tts` optional via `GEMINI_TTS_MODEL`) on the **`v1beta`** API (`GEMINI_API_VERSION=v1beta`).
+3. Tone/pacing directions go in structured `speech_metadata` — transcripts stay strictly verbatim.
+
+### 2. Cloudflare R2 (Free Tier)
+1. Create a bucket (e.g. `deltaproof-queue` or an existing studio bucket) in Cloudflare R2.
+2. Create an **Account API Token** scoped to that bucket with **Object Read & Write** permissions.
+3. Copy `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, and `R2_BUCKET_NAME` (`R2_PUBLIC_BASE_URL` is optional — defaults to `r2://<bucket>/<key>`).
+
+### 3. GitHub Actions (Free Public Runner)
+1. Create a **free GitHub Organization** and keep the rendering repo **public** to get unlimited free Linux runner minutes (4 vCPU, 16 GB RAM, 10 GB cache).
+2. Add your secrets via `gh secret set` (never commit `.env`):
+   - `GEMINI_API_KEY`
+   - `R2_ACCOUNT_ID`
+   - `R2_ACCESS_KEY_ID`
+   - `R2_SECRET_ACCESS_KEY`
+   - `R2_BUCKET_NAME`
+   - `R2_PUBLIC_BASE_URL` *(optional)*
+
+### 4. YouTube Data API v3 (Optional Auto-Scheduler)
+See [scheduler/SCHEDULER_GUIDE.md](scheduler/SCHEDULER_GUIDE.md) for the 3-minute Desktop OAuth setup and phone verification step (needed for `thumbnails.set`).
+
+---
+
+## Real Gotchas Solved in This Repo
+
+- **`google-genai` defaults to `v1`:** `gemini-3.8-flash-tts` and `speechConfig` require `http_options=types.HttpOptions(api_version="v1beta")`.
+- **Gemini 3.8 TTS returns `audio/wav` (`RIFF`):** Do not blindly wrap returned bytes in a second WAV header; inspect `mime_type` / `b"RIFF"` first.
+- **Stage directions read aloud:** Even `<short pause>` tags can occasionally leak into narration. Our pre-TTS sanitizer strips stage directions, and `audit_and_fix_audio.py` auto-silences any leaked phrase via Whisper timestamps + 20 ms fades before rendering.
+- **`faster-whisper` + PyAV 19 crash:** `av.open(..., metadata_errors="ignore")` broke in PyAV 19. `align_audio.py` decodes audio via `ffmpeg` to 16 kHz mono float32 PCM (bypassing PyAV) and pins `av<17`.
+- **Blank Remotion scenes:** Static flex children next to `<AbsoluteFill>` backgrounds or `strokeDasharray` curves can clip in headless Chromium. All Remotion scenes use pure declarative `<svg width={...} height={...} viewBox="...">` with explicit `zIndex` layering.
+- **Brand drift across custom renderers:** `scripts/preflight.py` fails automatically if any renderer skips `brand/deltaproof-brand-tokens.json`, omits the official logo, or fakes it with a plain Unicode glyph.
+
+---
+
 ## Cost & Quota Guardrails
 
 The default workflow runs **cache-only** (`allow_free_tts=false`). Generating new narration requires explicit opt-in and checks durable storage first so visual tweaks never burn TTS quota. Storage, credentials, local SQLite databases, and OAuth tokens are strictly excluded from Git via `.gitignore`.
