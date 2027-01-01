@@ -33,8 +33,9 @@ Most "AI video pipelines" stitch stock footage onto robotic voiceovers and still
 **DeltaProof** takes the opposite approach: every explainer is **researched with cited sources, simulated and animated directly from code, rendered on free public GitHub Actions runners, verified by automated Audio + Visual QC gates, and scheduled through an isolated YouTube Data API v3 scheduler — for $0/month.**
 
 <p align="center">
-  <img src="episodes/003-phantom-traffic/cover.png" alt="Episode 003 — Who Stopped Traffic?" width="82%" />
+  <img src="brand/demo.gif" alt="22-Car Phantom Traffic Jam Simulation Preview" width="84%" />
 </p>
+<p align="center"><em>Live preview rendered 100% from code — Episode #1: Why Traffic Jams Appear Out of Nowhere</em></p>
 
 ---
 
