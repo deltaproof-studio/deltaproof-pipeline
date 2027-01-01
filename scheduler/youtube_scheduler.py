@@ -409,6 +409,13 @@ def cmd_auth(_args):
     )
     if not creds.refresh_token:
         raise RuntimeError("Offline consent required")
+    previous = PENDING if PENDING.exists() else TOKEN_FILE
+    if (
+        previous.exists()
+        and json.loads(previous.read_text())["client_id"] != creds.client_id
+    ):
+        # A replacement desktop client must authenticate independently.
+        RETRY.unlink(missing_ok=True)
     PENDING.write_text(creds.to_json(), encoding="utf-8")
     verify_pending()
 
@@ -450,6 +457,9 @@ def get_youtube_service(path=TOKEN_FILE):
         raise FileNotFoundError(
             f"Missing {TOKEN_FILE}. Run: python scheduler/youtube_scheduler.py auth"
         )
+    client = json.loads(CLIENT_SECRETS.read_text(encoding="utf-8-sig"))["installed"]
+    if json.loads(path.read_text())["client_id"] != client["client_id"]:
+        raise RuntimeError("Desktop client changed. Run auth for the replacement.")
     creds = Credentials.from_authorized_user_file(str(path), YT_SCOPES)
     if not creds.valid and creds.expired and creds.refresh_token:
         creds.refresh(Request())
