@@ -1,0 +1,126 @@
+{
+  "episode_slug": "002-kelly-criterion-why-all-in-breaks",
+  "metadata": {
+    "title": "Why Betting Everything on a Winning Coin Flip Still Bankrupts You (The Kelly Criterion)",
+    "description": "Imagine a coin that lands on heads 60% of the time and pays double your bet. Most people assume betting big maximizes wealth. In reality, betting 50% per flip shrinks the median bankroll by 97% in 100 flips. Here is the exact math John Kelly Jr. proved at Bell Labs in 1956—why multiplicative growth breaks linear intuition.\n\nEducational probability & math breakdown only (not financial advice).\n\nPrimary Sources:\n- J. L. Kelly Jr. (1956), 'A New Interpretation of Information Rate', Bell System Technical Journal\n- Ole Peters (2019), 'The ergodicity problem in economics', Nature Physics\n\nRecommended upload slot: 2:00 PM EST / 12:30 AM IST\nBuilt programmatically with Remotion, Gemini 3.8 TTS & faster-whisper.\nGitHub Sponsors: https://github.com/sponsors/YOUR_HANDLE",
+    "tags": [
+      "DeltaProof",
+      "Kelly criterion",
+      "probability paradox",
+      "math explained",
+      "expected value vs geometric growth",
+      "ergodicity",
+      "information theory",
+      "visual math"
+    ],
+    "sources": [
+      {
+        "label": "J. L. Kelly Jr. (1956) — A New Interpretation of Information Rate (Bell Labs)",
+        "url": "https://en.wikipedia.org/wiki/Kelly_criterion"
+      },
+      {
+        "label": "Ole Peters (2019) — The ergodicity problem in economics (Nature Physics)",
+        "url": "https://www.nature.com/articles/s41567-019-0732-0"
+      }
+    ],
+    "affiliate_cta": "Tools we use to automate research & workflows (affiliate): [INSERT_SAAS_LINK]"
+  },
+  "scenes": [
+    {
+      "id": "s1-hook",
+      "title": "The Winning Coin Trap",
+      "narration": "Suppose someone hands you a coin that lands on heads sixty percent of the time, and every win doubles your bet. That is a massive twenty percent edge per flip. Yet if you bet fifty percent of your bankroll on every flip, after one hundred flips the typical player loses ninety-seven percent of their money.",
+      "visual_type": "metric_reveal",
+      "accent_color": "#F59E0B",
+      "on_screen_metric": "-97%",
+      "on_screen_subtext": "Median bankroll after 100 flips betting 50% on a 60% winning coin (0.03x)",
+      "source_citation": "Exact calculation: exp(100 × [0.6·ln(1.5) + 0.4·ln(0.5)]) = 0.033x"
+    },
+    {
+      "id": "s2-ev-illusion",
+      "title": "Average vs. Time",
+      "narration": "Why does a winning game destroy the typical player? Because human intuition confuses an average across parallel universes with a path through time. If a million players bet everything once, sixty percent double up and forty percent hit zero, so the average across the crowd jumps twenty percent. But you do not live across a million copies of yourself—you multiply your own balance flip after flip, and any single zero erases everything before it.",
+      "visual_type": "flow_diagram",
+      "accent_color": "#3B82F6",
+      "on_screen_metric": "× 0 = 0",
+      "on_screen_subtext": "Ensemble average (+20%/flip) vs. multiplicative path over time (absorbing ruin)",
+      "data_points": [
+        { "label": "Win Multiplier (f=50%)", "value": 1.5, "unit": "x" },
+        { "label": "Loss Multiplier (f=50%)", "value": 0.5, "unit": "x" },
+        { "label": "Win + Loss Pair", "value": 0.75, "unit": "x" }
+      ],
+      "source_citation": "Ole Peters (2019), Nature Physics"
+    },
+    {
+      "id": "s3-asymmetry",
+      "title": "The Multiplication Penalty",
+      "narration": "You do not even need to hit zero to fall behind. Watch a single win followed by a single loss when betting fifty percent. Win first and one hundred dollars becomes one hundred fifty. Lose fifty percent next and you drop to seventy-five dollars. The coin broke even in count—one head, one tail—yet your balance shrank by twenty-five percent.",
+      "visual_type": "bar_comparison",
+      "accent_color": "#10B981",
+      "on_screen_metric": "1.5 × 0.5 = 0.75",
+      "on_screen_subtext": "1 win + 1 loss at 50% bet size leaves you down 25%",
+      "data_points": [
+        { "label": "Start", "value": 100, "unit": "$" },
+        { "label": "After 1 Win", "value": 150, "unit": "$" },
+        { "label": "After 1 Loss", "value": 75, "unit": "$" }
+      ]
+    },
+    {
+      "id": "s4-kelly-formula",
+      "title": "Bell Labs 1956",
+      "narration": "In nineteen fifty-six, Bell Labs physicist John Kelly Junior solved this exact problem using Claude Shannon's information theory. Instead of maximizing average dollars, Kelly maximized the expected logarithm of wealth—the long-run compound growth rate. For an even-money bet, the calculus collapses to one clean rule: optimal fraction equals two times win probability minus one. On our sixty percent coin, two times point six minus one equals twenty percent.",
+      "visual_type": "curve_simulation",
+      "accent_color": "#38BDF8",
+      "on_screen_metric": "f* = 2p − 1 = 20%",
+      "on_screen_subtext": "Full Kelly maximizes g(f) = p·ln(1+f) + q·ln(1−f) at +2.03% per flip",
+      "data_points": [
+        { "label": "f = 10% (Half Kelly)", "value": 1.52, "unit": "%/flip" },
+        { "label": "f = 20% (Full Kelly)", "value": 2.03, "unit": "%/flip" },
+        { "label": "f = 30% (Overbet)", "value": 1.49, "unit": "%/flip" },
+        { "label": "f = 40% (2× Kelly)", "value": -0.24, "unit": "%/flip" },
+        { "label": "f = 50%", "value": -3.34, "unit": "%/flip" }
+      ],
+      "source_citation": "J. L. Kelly Jr. (1956), Bell System Technical Journal"
+    },
+    {
+      "id": "s5-overbetting-cliff",
+      "title": "The Overbetting Cliff",
+      "narration": "Here is the most dangerous part of the Kelly curve. At twenty percent per flip, the median balance grows seven point five times in one hundred flips. Push twice as hard to forty percent, and the compound growth rate turns negative—dropping to zero point seven eight times after one hundred flips. Overbetting twice the optimal size does not double your growth. It flips a winning edge into a shrinking balance.",
+      "visual_type": "bar_comparison",
+      "accent_color": "#F59E0B",
+      "on_screen_metric": "7.49x vs 0.78x",
+      "on_screen_subtext": "Median balance after 100 flips: Full Kelly (20%) vs. Double Kelly (40%)",
+      "data_points": [
+        { "label": "5% Bet", "value": 2.4, "unit": "x" },
+        { "label": "10% Half Kelly", "value": 4.5, "unit": "x" },
+        { "label": "20% Full Kelly", "value": 7.49, "unit": "x" },
+        { "label": "40% Double Kelly", "value": 0.78, "unit": "x" },
+        { "label": "50% Bet", "value": 0.03, "unit": "x" }
+      ]
+    },
+    {
+      "id": "s6-half-kelly",
+      "title": "Why Mathematicians Cut It In Half",
+      "narration": "Because the peak of the curve is nearly flat while the cliff beyond it is steep, Edward Thorp and applied mathematicians almost always use Half Kelly. Cutting the bet from twenty percent to ten percent keeps seventy-five percent of the optimal growth rate—growing four point five times over one hundred flips—while slashing variance by seventy-five percent. In multiplicative systems, survival is what unlocks compounding.",
+      "visual_type": "quote_callout",
+      "accent_color": "#10B981",
+      "on_screen_metric": "75% Growth · 25% Variance",
+      "on_screen_subtext": "Half Kelly (10%): +1.52%/flip median growth with a quarter of the variance",
+      "source_citation": "Edward O. Thorp — Kelly Capital Growth Analysis"
+    }
+  ],
+  "shorts": [
+    {
+      "id": "short-01",
+      "hook_headline": "A 60% WINNING COIN STILL BANKRUPTS YOU",
+      "scene_ids": ["s1-hook", "s3-asymmetry", "s4-kelly-formula"],
+      "cta_line": "Full Kelly curve math linked below on DeltaProof."
+    },
+    {
+      "id": "short-02",
+      "hook_headline": "WHY DOUBLE BETTING TURNS GROWTH NEGATIVE",
+      "scene_ids": ["s4-kelly-formula", "s5-overbetting-cliff", "s6-half-kelly"],
+      "cta_line": "Watch the full breakdown on @DeltaProof."
+    }
+  ]
+}

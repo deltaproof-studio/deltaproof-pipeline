@@ -14,11 +14,12 @@ export interface SceneSpec {
   durationInFrames?: number;
 }
 
-export interface EpisodeProps {
+export type EpisodeProps = {
   title: string;
   scenes: SceneSpec[];
   audioUrl?: string;
-}
+  audioFile?: string;
+};
 
 const SceneCard: React.FC<{ scene: SceneSpec }> = ({ scene }) => {
   const frame = useCurrentFrame();

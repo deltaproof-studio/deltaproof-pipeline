@@ -1,12 +1,112 @@
 {
   "schema_version": 1,
   "channel": "DeltaProof",
-  "last_researched_at": null,
+  "last_researched_at": "2027-01-01T21:44:00+05:30",
   "scoring_rubric": {
     "rpm_score": "1-10 US/UK/CA/AU Tier-1 advertiser RPM potential",
     "visual_score": "1-10 bespoke Manim/Remotion visual wow-factor (equations, curves, flows, payoff matrices)",
     "hook_score": "1-10 3-second Shorts hookability and curiosity gap",
     "policy_score": "1-10 YouTube Inauthentic-Content & AI-persona safety (verifiable math/systems only, no financial/medical/legal advice)"
   },
-  "candidates": []
+  "candidates": [
+    {
+      "episode_slug": "002-kelly-criterion-why-all-in-breaks",
+      "title": "Why Betting Everything on a Winning Coin Flip Still Bankrupts You (The Kelly Criterion)",
+      "angle": "Expected value vs. geometric compounding (non-ergodicity): on a 60% biased even-money coin flip, betting 100% maximizes arithmetic mean while guaranteeing ruin, whereas f* = 2p - 1 = 20% maximizes long-run exponential growth.",
+      "pillar": "Math & Probability Paradoxes",
+      "hook_short": "A 60% WINNING COIN STILL BANKRUPTS YOU",
+      "rpm_score": 9,
+      "visual_score": 10,
+      "hook_score": 10,
+      "policy_score": 10,
+      "total_score": 39,
+      "sources": [
+        {
+          "label": "J. L. Kelly Jr. (1956) — A New Interpretation of Information Rate, Bell System Technical Journal",
+          "url": "https://en.wikipedia.org/wiki/Kelly_criterion"
+        },
+        {
+          "label": "Ole Peters (2019) — The ergodicity problem in economics, Nature Physics",
+          "url": "https://www.nature.com/articles/s41567-019-0732-0"
+        }
+      ],
+      "status": "in_progress"
+    },
+    {
+      "episode_slug": "003-braess-paradox-more-roads-worse-traffic",
+      "title": "Why Adding a New Highway Makes Traffic Slower (Braess's Paradox)",
+      "angle": "Nash equilibrium vs. social optimum on a 4-node directed network graph showing how rational drivers taking a new shortcut increase everyone's commute time.",
+      "pillar": "Game Theory & Incentives",
+      "hook_short": "ADDING A FREEWAY MAKES TRAFFIC WORSE",
+      "rpm_score": 8,
+      "visual_score": 10,
+      "hook_score": 9,
+      "policy_score": 10,
+      "total_score": 37,
+      "sources": [
+        {
+          "label": "Braess's Paradox — Network Equilibrium Overview",
+          "url": "https://en.wikipedia.org/wiki/Braess%27s_paradox"
+        }
+      ],
+      "status": "candidate"
+    },
+    {
+      "episode_slug": "004-why-ai-tokens-explode-kv-cache",
+      "title": "Why Long AI Context Windows Break Computers (The Math of KV Cache)",
+      "angle": "Quadratic attention scaling and linear-per-token KV cache VRAM growth explaining why memory bandwidth—not raw FLOPs—bottlenecks long-context LLMs.",
+      "pillar": "AI & Tech Systems",
+      "hook_short": "WHY 1M AI TOKENS MELT GPUS",
+      "rpm_score": 9,
+      "visual_score": 9,
+      "hook_score": 8,
+      "policy_score": 10,
+      "total_score": 36,
+      "sources": [
+        {
+          "label": "Vaswani et al. (2017) — Attention Is All You Need",
+          "url": "https://arxiv.org/abs/1706.03762"
+        }
+      ],
+      "status": "candidate"
+    },
+    {
+      "episode_slug": "005-simpsons-paradox-when-averages-lie",
+      "title": "How One Chart Can Prove Opposite Conclusions (Simpson's Paradox)",
+      "angle": "UC Berkeley 1973 admissions and confounding variables showing how aggregated averages completely invert subgroup trends.",
+      "pillar": "Math & Probability Paradoxes",
+      "hook_short": "HOW ONE CHART PROVES OPPOSITE FACTS",
+      "rpm_score": 8,
+      "visual_score": 9,
+      "hook_score": 9,
+      "policy_score": 10,
+      "total_score": 36,
+      "sources": [
+        {
+          "label": "Bickel, Hammel & O'Connell (1975) — Sex Bias in Graduate Admissions, Science",
+          "url": "https://www.science.org/doi/10.1126/science.187.4175.398"
+        }
+      ],
+      "status": "candidate"
+    },
+    {
+      "episode_slug": "006-why-surge-pricing-stops-shortages",
+      "title": "The Auction Math Behind Surge Pricing (Why Apps Double the Price)",
+      "angle": "Dynamic supply-demand clearing curves and driver elasticity showing the mathematical trade-off between price rationing and wait-time rationing.",
+      "pillar": "Money & Economic Mechanics",
+      "hook_short": "THE MATH BEHIND 2.4X SURGE PRICING",
+      "rpm_score": 9,
+      "visual_score": 9,
+      "hook_score": 8,
+      "policy_score": 10,
+      "total_score": 36,
+      "sources": [
+        {
+          "label": "Hall, Kendrick & Nosko (2015) — The Effects of Uber's Surge Pricing",
+          "url": "https://en.wikipedia.org/wiki/Dynamic_pricing"
+        }
+      ],
+      "status": "candidate"
+    }
+  ]
 }

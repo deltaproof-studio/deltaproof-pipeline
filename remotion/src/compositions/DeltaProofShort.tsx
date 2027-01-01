@@ -3,12 +3,13 @@ import { AbsoluteFill, Audio, Sequence, interpolate, spring, useCurrentFrame, us
 import { DELTA_THEME } from '../theme';
 import type { SceneSpec } from './DeltaProofEpisode';
 
-export interface ShortProps {
+export type ShortProps = {
   hookHeadline: string;
   ctaLine: string;
   scenes: SceneSpec[];
   audioUrl?: string;
-}
+  audioFile?: string;
+};
 
 const ShortBeat: React.FC<{ hookHeadline: string; scene: SceneSpec }> = ({ hookHeadline, scene }) => {
   const frame = useCurrentFrame();
