@@ -161,7 +161,7 @@ jobs:
       - name: Blank-Frame QC Gate (Three Samples Per Scene)
         run: python3 scripts/qc_frames.py --episode "episodes/${{ inputs.episode_slug }}"
 
-      - name: Refresh README demo.gif & Cut 15s Promo Clip
+      - name: Refresh README demo.gif
         run: |
           EP="episodes/${{ inputs.episode_slug }}/renders"
           if [ -f "$EP/master-16x9.mp4" ]; then
@@ -175,11 +175,6 @@ jobs:
               git commit -m "chore: refresh README demo.gif from ${{ inputs.episode_slug }} [skip ci]"
               git push origin HEAD:main
             fi
-          fi
-          SRC="$EP/short-01.mp4"
-          [ -f "$SRC" ] || SRC="$EP/master-16x9.mp4"
-          if [ -f "$SRC" ]; then
-            ffmpeg -y -ss 0 -t 15 -i "$SRC" -c:v libx264 -preset fast -crf 22 -c:a aac -b:a 128k -movflags +faststart "$EP/promo-15s.mp4"
           fi
 
       - name: Upload Finished Videos, Thumbnails & Manifest to Cloudflare R2
