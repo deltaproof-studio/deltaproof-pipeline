@@ -321,6 +321,7 @@ class Queue:
             r["status"] != "scheduled" for r in progress.values()
         ):
             raise ValueError("Unconfirmed release")
+        c.close()
         self.data["history"].extend(progress.values())
         self.data["active"] = None
         self.data["next"] += 1

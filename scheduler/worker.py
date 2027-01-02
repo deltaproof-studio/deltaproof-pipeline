@@ -48,17 +48,4 @@ with log.open("ab") as out:
         out.write(f"Feedback exit code {feedback.returncode}\n".encode())
     except subprocess.TimeoutExpired:
         out.write(b"Feedback timed out\n")
-# Testing-mode refresh tokens expire after seven days. No automatic OAuth.
-for marker in (folder / "secrets").glob("*.consent"):
-    issued = datetime.date.fromisoformat(marker.read_text().strip())
-    if (datetime.date.today() - issued).days >= 6:
-        import ctypes
-
-        ctypes.windll.user32.MessageBoxW(
-            None,
-            "Google Testing consent is due. Open Reconnect DeltaProof on your desktop and select @DeltaProof for both prompts.",
-            "DeltaProof weekly reminder",
-            0x40,
-        )
-        break
 sys.exit(result.returncode)

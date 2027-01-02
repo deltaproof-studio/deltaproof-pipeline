@@ -23,7 +23,22 @@ function base(t){
  grad.addColorStop(0,'#133966');grad.addColorStop(1,bg);g.fillStyle=grad;g.fillRect(0,0,W,H);
  for(let j=0;j<100;j++)dot((j*457+t*5)%W,(j*171)%H,1.5,'#FFFFFF22');
 }
+function lights(focus,t,x,y,w,h){
+ const r=rows[focus], count0=Math.round(10*r[1]),count1=Math.round(10*r[2]);
+ const dx=w/49,dy=h/19,rad=Math.min(dx,dy)*.38;
+ for(let i=0;i<1000;i++){
+   const j=i<count0?i:999-i;
+   const active=i<count0||j<count1;
+   const hue=i<count0?colors[0]:colors[1];
+   const e=ease((t-j*.004)*2);
+   dot(x+(i%50)*dx,y+Math.floor(i/50)*dy,rad,active&&e>.3?hue:'#3E5271');
+ }
+ text('1,000 lights   /   '+count0+' coal   +   '+count1+' gas   +   '+(1000-count0-count1)+' other',x,y+h+42,26,fg,w);
+}
 function chart(kind,focus,t,x,y,w,h,cover=false){
+ if(board.episode_slug==="004-data-lab"&&!cover&&["dots","bars"].includes(kind)){
+   lights(focus,t,x,y,w,h);return;
+ }
  const max=Math.max(...rows.flatMap(r=>r.slice(1))),r=rows[focus];
  const X=i=>x+w*(rows[i][0]-rows[0][0])/(rows.at(-1)[0]-rows[0][0]);
  const Y=v=>y+h*(1-v/max);
@@ -85,7 +100,7 @@ function frame(t,i,cap){
    dot(px+10,py,9,colors[k]);text(labels[k],px+33,py,32,fg,V?370:460);
    text(num(rows[focus][k+1]),px,py+77,V?66:72,colors[k],V?390:470);
  }
- chart(kind,focus,u%6,V?123:735,V?850:349,V?810:1035,V?398:405);
+ chart(board.episode_slug==='004-data-lab'&&i===0&&part%2===0?'dots':kind,focus,u%6,V?123:735,V?850:349,V?810:1035,V?398:405);
  text('WORLD BANK    /    WORLD DEVELOPMENT INDICATORS',x,V?1360:862,21,muted,W-2*x);
  if(cap)text(cap,W/2,V?1485:966,V?48:42,fg,V?839:1660,'center');
  stroke(x,H-49,W-x,H-49,line,5);stroke(x,H-49,x+(W-2*x)*(V?u/span:t/edges.at(-1)),H-49,colors[0],5);

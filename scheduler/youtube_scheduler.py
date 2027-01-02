@@ -342,8 +342,10 @@ def check_package(c, slug, s, b):
     thumb = fetch(r, r["thumbnail_key"], s, b)
     from PIL import Image
 
-    if Image.open(thumb).size != (1280, 720) or thumb.stat().st_size > 2_000_000:
-        raise ValueError("Invalid thumbnail")
+    with Image.open(thumb) as image:
+        if image.size != (1280, 720) or thumb.stat().st_size > 2_000_000:
+            raise ValueError("Invalid thumbnail")
+        image.verify()
     if "-->" not in fetch(r, r["captions_key"], s, b).read_text(encoding="utf8"):
         raise ValueError("Missing subtitles")
     return rows
