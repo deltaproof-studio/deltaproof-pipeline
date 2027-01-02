@@ -1,33 +1,27 @@
 # DeltaProof release guide
 
-The production agent creates original episodes and reviews the rendered files. The queue worker can schedule reviewed releases independently. All commands below run from the repository root with the project virtual environment active.
+GitHub Actions runs the live queue. Keep the legacy Windows task disabled. The Windows database only represents older releases.
 
-## Setup
+## Daily operation
 
-Install requirements.txt and scheduler/requirements-scheduler.txt and provide FFmpeg and FFprobe. Save your Desktop OAuth client in scheduler/secrets/client_secrets.json. Run the following once and choose the @DeltaProof channel.
+- Daily feedback runs at 08:17 UTC. It reads YouTube Analytics and Reporting data, compares releases at the same age and saves 28 days of encrypted snapshots in R2.
+- DeltaProof studio runs at 08:43 UTC. It checks the pinned @DeltaProof channel and encrypted queue. It starts production within 88 hours of the next free slot. GitHub can delay scheduled jobs.
+- Long videos target Tuesday and Friday at 2 p.m. New York time. The next two days are reserved for Shorts. YouTube handles publication after accepting the schedules.
+- A writer receives public source data and editorial instructions. A different model must accept the script. Code computes numeric substitutions and checks output structure. Review is fallible. Never give private metrics, access tokens or local records to editorial models.
+- One cached narration supplies the main video and both Shorts. Word alignment, audio checks, rendering, captions and media inspection run on the standard Linux runner. Final uploads start private. The queue records the upload intent before YouTube insert and checkpoints the resulting ID before attaching assets or scheduling.
 
-    python scheduler/youtube_scheduler.py auth
+## Verification and costs
 
-Consent stays local. If quota is exhausted, the next eligible cycle verifies pending credentials. A different handle or channel ID stops uploads. The worker never opens a login window. Use scheduler/install_task.ps1 once on the publishing computer to register a limited, signed-in user task. Keep one authoritative scheduler database.
+Run the workflow manually with its default check_only enabled for a read-only connection check. Clear check_only and select draft_only to prepare the next episode without generating audio or uploading. A successful draft is kept for the next eligible slot. Clearing both options runs the live queue.
 
-## Queue and review
+The project must remain on the Gemini free tier. The allowlist is a snapshot of eligible model families. Check AI Studio after model or billing changes. Daily text reservations count failed attempts, use Pacific dates, limit the channel to 14 requests and separate same-model starts by at least 16 seconds. TTS uses a separate conditional R2 reservation of one new call per Pacific day. Other clients sharing the project consume their own portions of the project limits. An API quota failure cannot enable billing.
 
-    python scheduler/youtube_scheduler.py sync-r2
-    python scheduler/youtube_scheduler.py plan
-    python scheduler/youtube_scheduler.py publish
-    python scheduler/youtube_scheduler.py review SLUG
-
-Publish without --live only previews the queue. Review downloads the versioned package to scheduler/downloads and checks its hashes, duration, stream types, audio, blank frames, thumbnail and subtitles. Inspect the voice, cuts, chart claims, subtitles and covers. Only after editorial review, substitute the printed digest below.
-
-    python scheduler/youtube_scheduler.py review SLUG --accept DIGEST
-    python scheduler/youtube_scheduler.py cycle
-
-Cycle can schedule public releases. It refreshes the queue, checks the account, reconciles remote IDs and schedules only approved packages. Main videos use Tuesdays and Fridays at 2 p.m. New York time. Each Short gets the next unoccupied non-master day. The scheduler keeps new uploads private until thumbnail and caption work succeeds. The local worker log and database stay outside Git. Pause automatic publishing by disabling both the Windows queue task and the separate studio automation. Already scheduled uploads remain scheduled on YouTube.
+Use only standard public runners. Keep cloud storage within the account-wide free allowance. The production bucket check stops new work near its ceiling. No private reports or media should be published as Actions artifacts. Protect publisher and analytics environments with main-only deployment policies. Review any new code before allowing it on main.
 
 ## Recovery
 
-- An uploading row without an ID means the response was ambiguous. Compare YouTube Studio before any retry. Never erase the row and re-upload blindly.
-- A finishing row retains the remote ID. Fix the issue with thumbnail or caption permissions and rerun cycle.
-- A held row needs investigation in Studio. Do not automatically republish a video someone made private.
-- A package with a different revision or file digest requires fresh review. Do not change the bytes of already scheduled releases.
-- Keep the laptop online and signed in for local jobs. Once scheduling is confirmed, YouTube handles release without this computer.
+- Pause future production by disabling channel.yml. Already scheduled releases stay on YouTube. Public repository inactivity can disable scheduled workflows after 60 days.
+- An uploading checkpoint without a video ID means an ambiguous insert. Inspect YouTube Studio before reconciling. Never clear the queue or repeat the insert blindly.
+- A finishing checkpoint keeps the remote ID. Resolve any permissions or media issue before resuming. An unavailable independent reviewer or failed media check holds publication.
+- Keep an offline backup of the keys in the ignored secrets directory. Lost credentials may require the Reconnect DeltaProof shortcut to renew the cloud grants. Keep project billing disabled.
+- Cloud queue history is authoritative. Do not resubmit an old release from the local database or restore an older checkpoint over a newer one.
