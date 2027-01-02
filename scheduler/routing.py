@@ -3,6 +3,7 @@
 import datetime as dt
 import time
 from zoneinfo import ZoneInfo
+
 import requests
 
 HELIUM = "gemini-helium"
@@ -11,10 +12,12 @@ FLASH = "gemini-3.8-flash"
 MEDIUM = "gemini-3.6-flash"
 LITE = "gemini-3.5-flash-lite"
 FAST = "gemini-3.1-flash-lite"
-WRITERS = (HELIUM, HYDROGEN, FLASH, MEDIUM, LITE, FAST, FAST)
-REVIEWERS = (HELIUM, HYDROGEN, FLASH, MEDIUM, FAST, LITE)
+PREVIEW = "gemini-3-flash-preview"
+# Measured availability on the free key matters more than model numbering.
+WRITERS = (PREVIEW, LITE, HELIUM, FAST, FLASH, HYDROGEN, MEDIUM, FAST)
+REVIEWERS = (LITE, FAST, HELIUM, PREVIEW, HYDROGEN, FLASH, MEDIUM)
 # DeltaProof takes a fraction of each observed free-tier limit.
-CAP = {HELIUM: 4, HYDROGEN: 4, FLASH: 4, MEDIUM: 4, LITE: 6, FAST: 8}
+CAP = {PREVIEW: 4, HELIUM: 4, HYDROGEN: 4, FLASH: 4, MEDIUM: 4, LITE: 6, FAST: 8}
 PACIFIC = ZoneInfo("America/Los_Angeles")
 
 
@@ -53,7 +56,7 @@ class Router:
         try:
             result = self.call(prompt, model)
             if not isinstance(result, dict):
-                raise ValueError("Expected JSON object")
+                raise TypeError("Expected JSON object")
             event["status"] = "received"
             return result
         except requests.HTTPError as exc:

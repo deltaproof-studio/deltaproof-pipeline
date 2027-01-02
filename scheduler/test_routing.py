@@ -1,0 +1,46 @@
+import unittest
+from unittest.mock import Mock, patch
+
+import requests
+import routing
+
+
+class RoutingTests(unittest.TestCase):
+    def setUp(self):
+        self.queue = Mock(data={})
+        self.call = Mock()
+        self.router = routing.Router(self.queue, self.call)
+
+    def test_failure_is_counted_before_network_and_quarantined(self):
+        def unavailable(*args):
+            self.queue.save.assert_called_once()
+            raise requests.Timeout
+
+        self.call.side_effect = unavailable
+        for _ in range(2):
+            self.assertIsNone(self.router.request(routing.HELIUM, "public", "script"))
+        self.call.assert_called_once()
+        self.assertEqual(self.queue.data["usage"]["counts"][routing.HELIUM], 1)
+
+    def test_no_self_review(self):
+        self.call.return_value = {"pass": True}
+        self.assertTrue(self.router.check(routing.HELIUM, "public")["pass"])
+        self.assertNotEqual(self.call.call_args.args[-1], routing.HELIUM)
+        self.router.offline.update(routing.REVIEWERS)
+        self.assertIsNone(self.router.check(routing.HELIUM, "public"))
+
+    @patch("routing.time.sleep")
+    def test_budgets(self, sleep):
+        self.assertFalse(self.router.reserve("unlisted"))
+        self.assertFalse(self.router.reserve("gemini-4-neon"))
+        for i in range(4):
+            self.assertTrue(self.router.reserve(routing.HELIUM))
+        sleep.assert_called()
+        self.assertFalse(self.router.reserve(routing.HELIUM))
+        self.queue.data["usage"]["counts"][routing.FAST] = 10
+        self.assertFalse(self.router.reserve(routing.LITE))
+
+    def test_fail_closed(self):
+        self.call.return_value = {"pass": "yes"}
+        self.assertIsNone(self.router.check(routing.FAST, "test"))
+        self.assertIsNone(self.router.request(routing.HELIUM, "x" * 45000, "script"))
