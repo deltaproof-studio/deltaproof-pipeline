@@ -157,10 +157,16 @@ def materialize(draft, facts):
     valid_years = {str(row[0]) for row in facts["rows"]}
 
     def convert(text):
+        if any("per 100 " in x["label"] for x in facts.get("sources", [])):
+            text = re.sub(
+                r"per (?:one |a )?hundred people", "per 100 people", text, flags=re.I
+            )
         plain = re.sub(r"\{(A|B|gap):[0-9]{4}\}", "", text)
         for source in facts.get("sources", []):
             for unit in re.findall(r"per [0-9,]+", source["label"], re.IGNORECASE):
-                plain = plain.replace(unit, "per unit")
+                plain = re.sub(
+                    re.escape(unit) + r"(?![0-9])", "per unit", plain, flags=re.I
+                )
         if any(
             value not in valid_years for value in re.findall(r"\d+(?:\.\d+)?", plain)
         ):
