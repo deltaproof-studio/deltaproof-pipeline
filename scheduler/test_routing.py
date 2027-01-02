@@ -44,3 +44,25 @@ class RoutingTests(unittest.TestCase):
         self.call.return_value = {"pass": "yes"}
         self.assertIsNone(self.router.check(routing.FAST, "test"))
         self.assertIsNone(self.router.request(routing.HELIUM, "x" * 45000, "script"))
+
+    def test_exact_units(self):
+        import editor
+
+        data = {"rows": [[2005, 12, 8]], "sources": [{"label": "Lines per 100 people"}]}
+        sample = {
+            "title": "Connections",
+            "summary": "Compare subscriptions.",
+            "cover": "Phones",
+            "shorts": [],
+            "scenes": [
+                {
+                    "heading": "The gap",
+                    "narration": "In 2005, {gap:2005} per one hundred people.",
+                }
+            ],
+        }
+        editor.materialize(sample, data)
+        self.assertEqual(sample["scenes"][0]["narration"], "In 2005, 4 per 100 people.")
+        sample["scenes"][0]["narration"] = "{gap:2005} per 1000 people."
+        with self.assertRaises(ValueError):
+            editor.materialize(sample, data)
