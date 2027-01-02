@@ -20,3 +20,4 @@ Thumbs.db
 scheduler/*.db*
 remotion/public/*.wav
 scheduler/*.log
+scheduler/feedback/

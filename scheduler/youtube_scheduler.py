@@ -383,6 +383,18 @@ def cmd_status(_args):
             "Scheduler DB is empty. Run: python scheduler/youtube_scheduler.py sync-r2"
         )
         return
+    brief = SCHEDULER_DIR / "feedback" / "latest.json"
+    if brief.exists():
+        try:
+            data = json.loads(brief.read_text())
+            print("Local feedback through", data["end"])
+            for kind in ("long", "short"):
+                videos = [v for v in data["videos"] if v["kind"] == kind]
+                if videos:
+                    selected = next((v for v in videos if not v["next_test"].startswith("Keep")), videos[0])
+                    print(kind, selected["id"], selected["next_test"])
+        except (ValueError, OSError, KeyError, TypeError):
+            print("Feedback unavailable")
     print(f"=== DeltaProof YouTube Scheduler ({DB_PATH.name}) ===")
     for r in rows:
         vid = r["youtube_video_id"] or "-"
@@ -444,6 +456,7 @@ def verify_pending():
         raise RuntimeError("Channel lookup failed. Uploads disabled.") from None
     (SECRETS_DIR / "channel.id").write_text(cid)
     PENDING.replace(TOKEN_FILE)
+    (SECRETS_DIR / "upload.consent").write_text(dt.date.today().isoformat())
     print("Verified and pinned @DeltaProof")
     return True
 
