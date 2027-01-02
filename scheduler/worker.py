@@ -34,7 +34,8 @@ with log.open("ab") as out:
         feedback = subprocess.run(
             [
                 str(Path(sys.executable).with_name("python.exe")),
-                str(folder / "feedback.py"),
+                str(folder / "cloud_feedback.py"),
+                "pull",
             ],
             cwd=folder.parent,
             env=env,

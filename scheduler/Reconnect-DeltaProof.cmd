@@ -6,9 +6,11 @@ echo Choose @DeltaProof for both Google prompts. No videos will be uploaded.
 if errorlevel 1 goto failed
 .venv\Scripts\python.exe scheduler\analytics_auth.py
 if errorlevel 1 goto failed
-.venv\Scripts\python.exe scheduler\feedback.py
+.venv\Scripts\python.exe scheduler\cloud_feedback.py provision
 if errorlevel 1 goto failed
-echo Connections verified and feedback refreshed.
+gh workflow run private-feedback.yml --repo deltaproof-studio/deltaproof-pipeline --ref main
+if errorlevel 1 goto failed
+echo Connections verified and cloud refresh requested.
 pause
 exit /b 0
 :failed

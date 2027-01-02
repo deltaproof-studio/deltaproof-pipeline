@@ -9,14 +9,13 @@ import re
 import subprocess
 import sys
 
+import feedback
+from analytics_auth import SCOPES, connect
 from botocore.exceptions import ClientError
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from google.auth.transport.requests import Request
 from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
-
-import feedback
-from analytics_auth import SCOPES, connect
 from youtube_scheduler import SECRETS_DIR, get_r2_client, verified_channel
 
 REPO = "deltaproof-studio/deltaproof-pipeline"
@@ -33,13 +32,13 @@ def provision():
     if not KEY.exists():
         with KEY.open("xb") as out:
             out.write(AESGCM.generate_key(bit_length=256))
-    payload = dict(
-        client_id=creds.client_id,
-        client_secret=creds.client_secret,
-        refresh_token=creds.refresh_token,
-        channel=(SECRETS_DIR / "channel.id").read_text().strip(),
-        key=base64.b64encode(KEY.read_bytes()).decode(),
-    )
+    payload = {
+        "client_id": creds.client_id,
+        "client_secret": creds.client_secret,
+        "refresh_token": creds.refresh_token,
+        "channel": (SECRETS_DIR / "channel.id").read_text().strip(),
+        "key": base64.b64encode(KEY.read_bytes()).decode(),
+    }
     subprocess.run(
         [
             "gh",
@@ -156,7 +155,7 @@ if __name__ == "__main__":
         result = {"provision": provision, "collect": collect, "pull": pull}[
             sys.argv[1]
         ]()
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001 - no sensitive errors in logs
         print("Feedback operation failed:", type(exc).__name__)
         result = 1
     sys.exit(result or 0)
