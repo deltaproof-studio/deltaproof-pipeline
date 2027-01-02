@@ -181,25 +181,43 @@ class Queue:
                                     direction += " " + label + ": " + text
             except (ValueError, KeyError, FileNotFoundError):
                 pass
+            import trends
+
+            used = self.data.setdefault("used_pairs", [])
             for _ in range(5):
-                number = self.data["next"]
+                number, trend_match = trends.pick_pair(
+                    self.data["next"], len(editor.PAIRS), used_pairs=used
+                )
                 try:
                     facts = editor.evidence(number)
                 except (IndexError, ValueError, TypeError, StopIteration):
-                    self.data["next"] += 1
+                    used.append(number)
+                    if number == self.data["next"]:
+                        self.data["next"] += 1
                     continue
-                board = editor.make(number, facts, direction, self)
+                pair_direction = direction
+                if trend_match:
+                    pair_direction += (
+                        f" Current US trending topic context: {trend_match[:80]}."
+                    )
+                board = editor.make(number, facts, pair_direction, self)
                 if any(
                     r.get("title") == board["metadata"]["title"]
                     for r in self.data["history"]
                 ):
-                    self.data["next"] += 1
+                    used.append(number)
+                    if number == self.data["next"]:
+                        self.data["next"] += 1
                     continue
+                used.append(number)
+                while self.data["next"] in used:
+                    self.data["next"] += 1
                 active = self.data["active"] = {
                     "board": board,
                     "target": y.iso(target),
                     "progress": {},
-                    "direction": direction,
+                    "direction": pair_direction,
+                    "trend_match": trend_match,
                 }
                 self.save()
                 break

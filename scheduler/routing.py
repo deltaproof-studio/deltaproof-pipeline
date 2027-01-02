@@ -13,11 +13,21 @@ MEDIUM = "gemini-3.6-flash"
 LITE = "gemini-3.5-flash-lite"
 FAST = "gemini-3.1-flash-lite"
 PREVIEW = "gemini-3-flash-preview"
+BACKUP = "gemini-2.5-flash-lite"
 # Measured availability on the free key matters more than model numbering.
-WRITERS = (FAST, LITE, FAST, HELIUM, PREVIEW, FLASH, HYDROGEN, MEDIUM)
-REVIEWERS = (FAST, PREVIEW, LITE, HELIUM, HYDROGEN, FLASH, MEDIUM)
+WRITERS = (FAST, LITE, FAST, HELIUM, PREVIEW, FLASH, HYDROGEN, MEDIUM, BACKUP)
+REVIEWERS = (FAST, PREVIEW, LITE, HELIUM, HYDROGEN, FLASH, MEDIUM, BACKUP)
 # DeltaProof takes a fraction of each observed free-tier limit.
-CAP = {PREVIEW: 4, HELIUM: 4, HYDROGEN: 4, FLASH: 4, MEDIUM: 4, LITE: 6, FAST: 8}
+CAP = {
+    PREVIEW: 4,
+    HELIUM: 4,
+    HYDROGEN: 4,
+    FLASH: 4,
+    MEDIUM: 4,
+    LITE: 6,
+    FAST: 8,
+    BACKUP: 4,
+}
 PACIFIC = ZoneInfo("America/Los_Angeles")
 
 
@@ -38,7 +48,7 @@ class Router:
             usage.clear()
             usage.update(day=day, counts={}, last={})
         counts = usage["counts"]
-        if counts.get(model, 0) >= CAP[model] or sum(counts.values()) >= 14:
+        if counts.get(model, 0) >= CAP[model] or sum(counts.values()) >= 18:
             return False
         wait = usage["last"].get(model, 0) + 16 - time.time()
         if wait > 0:

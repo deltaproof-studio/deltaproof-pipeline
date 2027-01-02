@@ -21,6 +21,12 @@ import budget
 from dotenv import load_dotenv
 
 DEFAULT_MODEL = "gemini-3.8-flash-tts"
+FALLBACK_MODELS = (
+    DEFAULT_MODEL,
+    "gemini-3.8-flash-lite-tts",
+    "gemini-3.1-flash-tts",
+    "gemini-2.5-flash-tts",
+)
 DEFAULT_API_VERSION = "v1beta"
 DEFAULT_VOICE = "Charon"
 DEFAULT_STYLE = (
@@ -95,7 +101,7 @@ def main():
         raise RuntimeError("GEMINI_API_KEY is not set in environment or .env")
 
     from google import genai
-    from google.genai import types
+    from google.genai import errors, types
 
     api_version = os.getenv("GEMINI_API_VERSION", DEFAULT_API_VERSION)
     model = os.getenv("GEMINI_TTS_MODEL", DEFAULT_MODEL)
@@ -127,11 +133,19 @@ def main():
         from preflight import check
 
         check(sb)
-    if model != DEFAULT_MODEL or not parts or sum(len(p.text) for p in parts) > 9600:
+    if (
+        model not in FALLBACK_MODELS
+        or not parts
+        or sum(len(p.text) for p in parts) > 9600
+    ):
         raise ValueError("Unapproved model or script size")
-    digest = budget.fingerprint(parts, model, voice, api_version)
-    if not args.force and budget.restore(out_wav, digest, sb["episode_slug"]):
-        return
+    # Order approved TTS models starting from the requested model.
+    candidates = (model, *(m for m in FALLBACK_MODELS if m != model))
+    if not args.force:
+        for candidate in candidates:
+            candidate_digest = budget.fingerprint(parts, candidate, voice, api_version)
+            if budget.restore(out_wav, candidate_digest, sb["episode_slug"]):
+                return
     if sb["episode_slug"].startswith("002-"):
         raise RuntimeError("Launch is cache only")
     client = genai.Client(
@@ -141,28 +155,46 @@ def main():
         ),
     )
 
+    digest = budget.fingerprint(parts, model, voice, api_version)
     store, bucket = budget.reserve(digest)
-    resp = client.models.generate_content(
-        model=model,
-        contents=[types.Content(role="user", parts=parts)],
-        config=types.GenerateContentConfig(
-            response_modalities=["AUDIO"],
-            speech_config=types.SpeechConfig(
-                voice_config=types.VoiceConfig(
-                    prebuilt_voice_config=types.PrebuiltVoiceConfig(voice_name=voice)
-                )
-            ),
-        ),
-    )
+    resp = None
+    used_model = model
+    last_error = None
+    for candidate in candidates:
+        try:
+            resp = client.models.generate_content(
+                model=candidate,
+                contents=[types.Content(role="user", parts=parts)],
+                config=types.GenerateContentConfig(
+                    response_modalities=["AUDIO"],
+                    speech_config=types.SpeechConfig(
+                        voice_config=types.VoiceConfig(
+                            prebuilt_voice_config=types.PrebuiltVoiceConfig(
+                                voice_name=voice
+                            )
+                        )
+                    ),
+                ),
+            )
+            used_model = candidate
+            break
+        except (errors.APIError, OSError, TimeoutError) as exc:
+            last_error = exc
+            print(
+                f"[TTS FALLBACK] {candidate} failed ({type(exc).__name__}); trying next approved model"
+            )
+    if resp is None:
+        raise last_error or RuntimeError("All approved TTS models failed")
 
+    used_digest = budget.fingerprint(parts, used_model, voice, api_version)
     inline_data = resp.candidates[0].content.parts[0].inline_data
     tmp = out_wav.with_suffix(".partial")
     write_audio(
         tmp, inline_data.data, mime_type=getattr(inline_data, "mime_type", "") or ""
     )
-    store.upload_file(str(tmp), bucket, f"deltaproof/narration/{digest}.wav")
-    budget.install(tmp, out_wav, digest)
-    print(f"Generated batched TTS audio ({model}, {api_version}): {out_wav}")
+    store.upload_file(str(tmp), bucket, f"deltaproof/narration/{used_digest}.wav")
+    budget.install(tmp, out_wav, used_digest)
+    print(f"Generated batched TTS audio ({used_model}, {api_version}): {out_wav}")
 
 
 if __name__ == "__main__":

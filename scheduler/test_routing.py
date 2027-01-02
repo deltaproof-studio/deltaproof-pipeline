@@ -37,7 +37,7 @@ class RoutingTests(unittest.TestCase):
             self.assertTrue(self.router.reserve(routing.HELIUM))
         sleep.assert_called()
         self.assertFalse(self.router.reserve(routing.HELIUM))
-        self.queue.data["usage"]["counts"][routing.FAST] = 10
+        self.queue.data["usage"]["counts"][routing.FAST] = 14
         self.assertFalse(self.router.reserve(routing.LITE))
 
     def test_fail_closed(self):
@@ -82,3 +82,20 @@ class RoutingTests(unittest.TestCase):
             editor.check_direction(pair, facts)
         pair[1]["narration"] = "The gap narrowed."
         editor.check_direction(pair, facts)
+
+    def test_us_trends_matching_and_fallback(self):
+        import trends
+
+        rss = """<rss><channel>
+        <item><title>Boeing flight delays surge</title></item>
+        <item><title>New airline travel rules</title></item>
+        </channel></rss>"""
+        titles = trends.parse_trends_rss(rss)
+        self.assertEqual(len(titles), 2)
+        idx, matched = trends.pick_pair(1, 12, used_pairs=[0], trends=titles)
+        self.assertEqual(idx, 7)
+        self.assertIn("Boeing", matched)
+        # Already-used trending pair falls back to default_number.
+        idx2, matched2 = trends.pick_pair(1, 12, used_pairs=[0, 7], trends=titles)
+        self.assertEqual(idx2, 1)
+        self.assertIsNone(matched2)
