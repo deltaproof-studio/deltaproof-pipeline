@@ -186,7 +186,38 @@ def review(report, history):
                 }
 
 
-def run():
+def uploads(session):
+    base = "https://www.googleapis.com/youtube/v3/"
+    res = session.get(
+        base + "channels", params={"mine": "true", "part": "contentDetails"}, timeout=25
+    )
+    res.raise_for_status()
+    playlist = res.json()["items"][0]["contentDetails"]["relatedPlaylists"]["uploads"]
+    res = session.get(
+        base + "playlistItems",
+        params={
+            "playlistId": playlist,
+            "part": "contentDetails,status",
+            "maxResults": 50,
+        },
+        timeout=25,
+    )
+    res.raise_for_status()
+    return [
+        (item["contentDetails"]["videoId"], None)
+        for item in res.json()["items"]
+        if item["status"]["privacyStatus"] == "public"
+    ]
+
+
+def format_for(item):
+    if seconds(item["contentDetails"]["duration"]) > 180:
+        return "long"
+    stream = item["fileDetails"]["videoStreams"][0]
+    return "short" if stream["heightPixels"] >= stream["widthPixels"] else "long"
+
+
+def run(credentials=None):
     today = dt.datetime.now(PACIFIC).date()
     start, end = (today - dt.timedelta(days=27)).isoformat(), today.isoformat()
     report = {"start": start, "end": end, "errors": {}, "videos": []}
@@ -201,7 +232,7 @@ def run():
             ]
             return default
 
-    session = AuthorizedSession(connect())
+    session = AuthorizedSession(credentials or connect())
     session.mount(
         "https://",
         HTTPAdapter(
@@ -217,17 +248,21 @@ def run():
         "reach", lambda: reach(session, start, end), ({}, [])
     )
     releases = (
-        connect_db()
-        .execute("""SELECT youtube_video_id,asset_kind FROM releases
+        uploads(session)
+        if credentials is not None
+        else (
+            connect_db()
+            .execute("""SELECT youtube_video_id,asset_kind FROM releases
         WHERE status='published' AND youtube_video_id IS NOT NULL
         ORDER BY scheduled_utc DESC LIMIT 24""")
-        .fetchall()
+            .fetchall()
+        )
     )
     if releases:
         resp = session.get(
             "https://www.googleapis.com/youtube/v3/videos",
             params={
-                "part": "snippet,contentDetails,status,statistics",
+                "part": "snippet,contentDetails,status,statistics,fileDetails",
                 "id": ",".join(r[0] for r in releases),
             },
             timeout=25,
@@ -238,10 +273,16 @@ def run():
             for v in resp.json()["items"]
             if v["status"]["privacyStatus"] == "public"
         }
+        releases = sorted(
+            (r for r in releases if r[0] in items),
+            key=lambda r: items[r[0]]["snippet"]["publishedAt"],
+            reverse=True,
+        )[:24]
         for vid, kind in releases:
             if vid not in items:
                 continue
             item = items[vid]
+            kind = kind or format_for(item)
             video = dict(
                 id=vid,
                 kind=kind,
@@ -300,7 +341,14 @@ def run():
     review(report, ROOT / "history")
     save(ROOT / "history" / (end + ".json"), report)
     save(ROOT / "latest.json", report)
-    print("DeltaProof feedback", end, len(report["videos"]), "videos", report["errors"])
+    if credentials is None:
+        print(
+            "DeltaProof feedback",
+            end,
+            len(report["videos"]),
+            "videos",
+            report["errors"],
+        )
     return int(bool(report["errors"]))
 
 
