@@ -66,3 +66,19 @@ class RoutingTests(unittest.TestCase):
         sample["scenes"][0]["narration"] = "{gap:2005} per 1000 people."
         with self.assertRaises(ValueError):
             editor.materialize(sample, data)
+
+    def test_contradictory_trends(self):
+        import editor
+
+        facts = {"rows": [[1987, 51.19, 0.51], [1997, 63.58, 20.23]]}
+        pair = [
+            {"year": 1987},
+            {
+                "year": 1997,
+                "narration": "Look at the widening space between these technologies.",
+            },
+        ]
+        with self.assertRaises(ValueError):
+            editor.check_direction(pair, facts)
+        pair[1]["narration"] = "The gap narrowed."
+        editor.check_direction(pair, facts)

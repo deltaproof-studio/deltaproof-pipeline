@@ -3,6 +3,7 @@
 import json
 import os
 import re
+from itertools import pairwise
 
 import requests
 import routing
@@ -263,6 +264,32 @@ Exactly 10 scenes. Each 62-82 spoken words, except scenes 1 and 6 which must be 
     raise ValueError("Editorial gate")
 
 
+def check_direction(scenes, facts):
+    """Check explicit gap trends against adjacent narrative observations."""
+    gaps = {year: round(abs(a - b), 2) for year, a, b in facts["rows"]}
+    for earlier, later in pairwise(scenes):
+        t0, t1 = earlier["year"], later["year"]
+        if t1 <= t0:
+            continue
+        delta = gaps[t1] - gaps[t0]
+        for sentence in re.split(r"[.!?]\s+", later["narration"].lower()):
+            if not re.search(
+                r"\b(?:gap|lead|distance|space between|margin|divide|difference)\b",
+                sentence,
+            ):
+                continue
+            wider = re.search(
+                r"\b(?:widened|widening|expanded|grew wider|pulled further apart)\b",
+                sentence,
+            )
+            narrower = re.search(
+                r"\b(?:narrowed|narrowing|shrank|shrinking|closed the gap|grew smaller)\b",
+                sentence,
+            )
+            if (wider and delta <= 0) or (narrower and delta >= 0):
+                raise ValueError(f"Incorrect gap direction from {t0} to {t1}")
+
+
 def assemble(number, facts, d):
     from preflight import check
 
@@ -331,5 +358,6 @@ def assemble(number, facts, d):
         "facts": facts,
         "unit": d["unit"],
     }
+    check_direction(scenes, facts)
     check(board)
     return board
