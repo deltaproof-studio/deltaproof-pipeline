@@ -49,14 +49,16 @@ flowchart LR
   D --> E["Code Renderer<br/>(22-Car Sim / Declarative SVG / Manim)"]
   E --> F["Procedural SFX (-30 dB)<br/>+ FFmpeg -14 LUFS + Frame-0 Cover"]
   F --> G["Blank-Frame QC Gate<br/>(3 midpoint checks per scene)"]
-  G --> H["Cloudflare R2 + manifest.json<br/>→ Isolated YouTube Scheduler"]
+  G --> H["Encrypted R2 State + GitHub Actions<br/>→ Automated YouTube Scheduling"]
 ```
 
 ---
 
 ## Key Features & Safety Guardrails
 
-- **Narration-First, Quota-Safe TTS:** Uses `gemini-3.8-flash-tts` on `v1beta` with structured `speech_metadata` (tone/pacing separated from verbatim transcript), a pre-TTS stage-direction sanitizer, and durable SHA-256 caching so visual/thumbnail rerenders spend **0 TTS calls**.
+- **Narration-First, Quota-Safe TTS (with Fallback):** Uses `gemini-3.8-flash-tts` on `v1beta` with automatic fallback to `gemini-3.8-flash-lite-tts`, `gemini-3.1-flash-tts`, and `gemini-2.5-flash-tts`, structured `speech_metadata`, a pre-TTS stage-direction sanitizer, a daily reservation cap, and durable SHA-256 caching keyed to the model that succeeded.
+- **8-Model Free Gemini Text Routing (`scheduler/routing.py`):** Rotates writing and independent review across 8 free-tier Gemini models (including `gemini-2.5-flash-lite` backup, capped at `18` calls/day), automatically quarantining any model that hits rate limits, timeouts, or bad JSON.
+- **US Trending Topic Picker (`scheduler/trends.py`) & Fact Checks (`scheduler/editor.py`):** Matches free public Google Trends US RSS headlines to unused World Bank datasets while locking every chart and number to verified source tables. Includes `check_direction()` to catch contradictory gap-trend narration before rendering.
 - **Automated Audio Auto-Fix & Hard QC Gate (`scripts/audit_and_fix_audio.py`):**
   - Detects and silences leaked stage-direction phrases using Whisper word timestamps with 20 ms fade ramps (`0` extra TTS calls).
   - Aborts before rendering if audio is empty, outside `110–220 WPM`, quieter than `-45 dB`, or below `85%` script word coverage.
@@ -68,8 +70,10 @@ flowchart LR
   - `episodes/003-phantom-traffic/` *(Launch Episode #1)*: Original 22-car Intelligent Driver Model phantom traffic simulation rendered at 30 fps with live speed graphs, space-time heatmap, side-by-side counterfactuals, custom covers, and 2 narrated Shorts.
   - `remotion/`: Pure declarative React `<svg>` animated scenes (Kelly curve, 25 deterministic Monte Carlo paths, step-by-step math gauges, variance fans, kinetic karaoke captions).
 - **100% Copyright-Free Procedural Audio (`scripts/generate_sfx.py`):** Synthesizes a dark D-minor ambient drone, subtle transition whooshes, and counter ticks in pure Python (`numpy` + `wave`) — zero copyrighted music.
-- **Isolated YouTube-Only Scheduler (`scheduler/`):**
-  - Separate SQLite queue, dry-run preview separated from live upload, official YouTube Data API v3 (`thumbnails.set`, `captions.insert`, `publishAt` scheduled for **Tue/Fri 2:00 PM EST**).
+- **Cloud-Automated YouTube-Only Studio (`scheduler/` + `.github/workflows/channel.yml`):**
+  - Runs fully on GitHub Actions (`08:43 UTC` daily cron, **no PC required**), using encrypted Cloudflare R2 checkpoints and scoped GitHub Environment secrets (`publisher` and `analytics`).
+  - Publishes via the official YouTube Data API v3 (`thumbnails.set`, `captions.insert`, `publishAt` scheduled for **Tue/Fri 2:00 PM ET**, plus **2 narrated Shorts per documentary** = **6 uploads/week**).
+  - Companion `private-feedback.yml` workflow (`08:17 UTC` daily) collects private YouTube Analytics into encrypted R2 storage.
   - Never stores OAuth tokens, DBs, or API keys in Git.
 
 ---
@@ -96,7 +100,9 @@ flowchart LR
 │   ├── deltaproof-bootstrap/   # Automated local + cloud setup skill
 │   └── deltaproof-producer/    # Step 0 topic discovery → R2 production loop
 ├── .github/workflows/
-│   └── render-episode.yml      # $0 cloud renderer with Audio & Frame QC gates
+│   ├── channel.yml             # Daily cloud studio (research → TTS → render → YouTube schedule)
+│   ├── private-feedback.yml    # Daily private YouTube Analytics collection to encrypted R2
+│   └── render-episode.yml      # $0 manual cloud renderer with Audio & Frame QC gates
 ├── brand/                      # Official logo, SVG master, banner, tokens JSON
 ├── episodes/
 │   ├── 001-why-airlines-are-banks/          # Starter template
@@ -104,7 +110,7 @@ flowchart LR
 │   └── 003-phantom-traffic/                 # Launch Episode #1 (22-car sim)
 ├── manim_scenes/               # Pre-styled Manim CE base scene
 ├── remotion/                   # Declarative SVG animated scenes + captions
-├── scheduler/                  # Isolated YouTube Data API v3 scheduler
+├── scheduler/                  # Cloud studio runner, Gemini router, US trends matcher & YouTube scheduler
 ├── schemas/                    # Strict storyboard JSON schema
 ├── scripts/                    # Preflight, TTS, Whisper, Audio QC, SFX, Cover, Frame QC, R2
 └── topics/                     # Topic memory (published_topics.json) & scored backlog
@@ -176,7 +182,7 @@ The default workflow runs **cache-only** (`allow_free_tts=false`). Generating ne
 ### Scope & Limitations
 - **Free-tier limits apply:** Gemini API TTS and Cloudflare R2 usage stay `$0` only within each provider's free tier; monitor your quota dashboards if producing high volume.
 - **No generative video/image dependency:** Visuals are rendered strictly from deterministic code (simulations, SVG charts, Manim) — zero paid stock or video generation APIs.
-- **Separation of concerns:** GitHub Actions handles cloud rendering and R2 handoff; YouTube scheduling runs locally via the isolated OAuth scheduler so long-lived Google credentials never live in CI.
+- **Separation of concerns:** GitHub Actions runs both production/scheduling (`channel.yml`, `publisher` environment) and private analytics collection (`private-feedback.yml`, `analytics` environment) using scoped, encrypted secrets and single-writer R2 checkpoints — no local PC required.
 
 ## Contributing & License
 
