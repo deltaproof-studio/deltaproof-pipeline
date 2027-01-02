@@ -4,6 +4,10 @@ on:
     - cron: '43 8 * * *'
   workflow_dispatch:
     inputs:
+      draft_only:
+        type: boolean
+        description: Prepare the next script without narration or uploads
+        default: false
       check_only:
         type: boolean
         description: Verify access and encrypted state without generating or releasing media
@@ -49,6 +53,7 @@ jobs:
         if: ${{ !inputs.check_only }}
         env:
           STUDIO_KEY: ${{ secrets.STUDIO_KEY }}
+          DRAFT_ONLY: ${{ inputs.draft_only }}
           REPORT_KEY: ${{ secrets.REPORT_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}

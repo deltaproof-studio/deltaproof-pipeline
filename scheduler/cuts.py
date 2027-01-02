@@ -1,5 +1,6 @@
 import json
 from pathlib import Path
+
 from prepare_remotion_props import boundaries, write_srt
 
 

@@ -5,16 +5,16 @@ import datetime as dt
 import hashlib
 import json
 import os
-from pathlib import Path
 import subprocess
 import sys
-from cryptography.hazmat.primitives.ciphers.aead import AESGCM
-from google.oauth2.credentials import Credentials
-from google.auth.transport.requests import Request
-from googleapiclient.discovery import build
+from pathlib import Path
 
-import youtube_scheduler as y
 import cloud_feedback as cf
+import youtube_scheduler as y
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+from google.auth.transport.requests import Request
+from google.oauth2.credentials import Credentials
+from googleapiclient.discovery import build
 
 OBJECT = "deltaproof/private/studio-v1.bin"
 KEY = y.SECRETS_DIR / "publisher.key"
@@ -65,12 +65,12 @@ def provision():
     secret(
         "UPLOAD_ACCESS",
         json.dumps(
-            dict(
-                client_id=creds.client_id,
-                client_secret=creds.client_secret,
-                refresh_token=creds.refresh_token,
-                channel=channel,
-            )
+            {
+                "client_id": creds.client_id,
+                "client_secret": creds.client_secret,
+                "refresh_token": creds.refresh_token,
+                "channel": channel,
+            }
         ),
     )
     secret("STUDIO_KEY", base64.b64encode(KEY.read_bytes()).decode())
@@ -141,12 +141,14 @@ class Queue:
         self.etag = result["ETag"]
 
     def prepare(self):
-        import editor
         import budget
+        import editor
 
         active = self.data["active"]
         target = slot(self.data["history"], y.now())
-        if not active and target - y.now() > dt.timedelta(hours=88):
+        preview = os.getenv("DRAFT_ONLY") == "true"
+        due = dt.datetime.fromisoformat(active["target"]) if active else target
+        if not preview and due - y.now() > dt.timedelta(hours=88):
             return
         budget.capacity(self.store, self.bucket, 600_000_000)
         if not active:
@@ -186,7 +188,7 @@ class Queue:
                 except (IndexError, ValueError, TypeError, StopIteration):
                     self.data["next"] += 1
                     continue
-                board = editor.make(number, facts, direction)
+                board = editor.make(number, facts, direction, self)
                 if any(
                     r.get("title") == board["metadata"]["title"]
                     for r in self.data["history"]
@@ -204,6 +206,8 @@ class Queue:
         if not active:
             self.save()
             raise ValueError("Missing evidence")
+        if preview:
+            return
         board = active["board"]
         ep = ROOT / board["episode_slug"]
         ep.mkdir(parents=True, exist_ok=True)
@@ -234,24 +238,24 @@ class Queue:
             (ep / "renders" / name).replace(local)
             with local.open("rb") as stream:
                 assets.append(
-                    dict(
-                        file=name,
-                        key=f"runner/{slug}/{name}",
-                        sha256=hashlib.file_digest(stream, "sha256").hexdigest(),
-                    )
+                    {
+                        "file": name,
+                        "key": f"runner/{slug}/{name}",
+                        "sha256": hashlib.file_digest(stream, "sha256").hexdigest(),
+                    }
                 )
         c = y.connect_db()
         with c:
             y.ingest(
                 c,
-                dict(
-                    channel="DeltaProof",
-                    episode_slug=slug,
-                    metadata=board["metadata"],
-                    shorts=board["shorts"],
-                    revision=rev,
-                    assets=assets,
-                ),
+                {
+                    "channel": "DeltaProof",
+                    "episode_slug": slug,
+                    "metadata": board["metadata"],
+                    "shorts": board["shorts"],
+                    "revision": rev,
+                    "assets": assets,
+                },
                 "runner",
             )
         rows = y.check_package(c, slug, None, None)
