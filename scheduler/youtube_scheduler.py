@@ -480,7 +480,7 @@ def get_youtube_service(path=TOKEN_FILE):
     return build("youtube", "v3", credentials=creds)
 
 
-def upload_one(c, r, yt, s, b):
+def upload_one(c, r, yt, s, b, checkpoint=None):
     from googleapiclient.http import MediaFileUpload
 
     validate(r["title"], r["description"])
@@ -510,6 +510,8 @@ def upload_one(c, r, yt, s, b):
             )
             if not locked.rowcount:
                 return
+        if checkpoint:
+            checkpoint()
         # An ambiguous response stays 'uploading' for manual reconciliation.
         vid = (
             yt.videos()
@@ -527,6 +529,8 @@ def upload_one(c, r, yt, s, b):
                 "UPDATE releases SET status='finishing', youtube_video_id=? WHERE id=?",
                 (vid, r["id"]),
             )
+        if checkpoint:
+            checkpoint()
     if r["thumbnail_key"]:
         path = fetch(r, r["thumbnail_key"], s, b)
         yt.thumbnails().set(
